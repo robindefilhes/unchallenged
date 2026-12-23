@@ -1,0 +1,142 @@
+/* Unchallenged — shared foundation.
+   Tokens come from the Figma brand file (paint styles "Unchallenged/…" and the
+   latest homepage frames): Newsreader / Geist / Geist Mono, carbon ground,
+   Prussian-blue and copper inks on warm ivory paper. */
+@import url('./fonts.css');
+
+:root {
+  /* inks & papers */
+  --prussian: #093252;
+  --slate: #496279;
+  --copper: #c57848;
+  --copper-light: #ffcca2;
+  --clay: #904722;
+  --ivory: #f9e6cf;
+  --chalk: #fbf4e9;
+  --carbon: #101112;
+  --carbon-2: #17191b;
+  --night: #0a141d;
+  --deep: #152331;
+  --steel: #233f55;
+
+  /* text on dark */
+  --on-dark: #f5efe5;
+  --on-dark-head: #f3e9d7;
+  --on-dark-2: #c6c6c3;
+  --on-dark-3: #aeb2b7;
+  --rule-dark: #383a3a;
+
+  /* text on light */
+  --on-light: #101112;
+  --on-light-2: #3a4650;
+  --on-light-3: #6b7680;
+  --rule-light: rgba(9, 50, 82, 0.18);
+
+  /* type */
+  --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --gutter: clamp(20px, 5vw, 72px);
+  --ease: cubic-bezier(0.22, 0.61, 0.21, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: -0.013em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4, p, figure, blockquote, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+img, svg, canvas, video { display: block; max-width: 100%; }
+::selection { background: var(--copper); color: var(--chalk); }
+:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
+
+/* ── type roles ── */
+.serif { font-family: var(--serif); font-weight: 400; font-optical-sizing: auto; }
+.display {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(44px, 6.2vw, 90px); line-height: 1.02; letter-spacing: -0.044em;
+  text-wrap: balance;
+}
+.h2 {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(32px, 3.6vw, 52px); line-height: 1.06; letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+.h3 {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.lead { font-size: clamp(17px, 1.35vw, 19px); line-height: 1.45; letter-spacing: -0.013em; text-wrap: pretty; }
+.body { font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.small { font-size: 14px; line-height: 1.43; }
+.mono {
+  font-family: var(--mono); font-weight: 500; font-size: 13px; line-height: 1.3;
+  letter-spacing: 0.05em; text-transform: uppercase;
+}
+.mono--s { font-size: 11px; }
+
+/* ── logo: Cerberus mark + wordmark ── */
+.logo { display: inline-flex; align-items: center; gap: 9px; color: inherit; }
+.logo__mark {
+  width: 34px; aspect-ratio: 86 / 73; flex: none; background: currentColor;
+  -webkit-mask: url('../assets/svg/cerberus-mark.svg') center / contain no-repeat;
+  mask: url('../assets/svg/cerberus-mark.svg') center / contain no-repeat;
+}
+.logo__word { font-family: var(--serif); font-size: 23px; line-height: 1; letter-spacing: -0.03em; }
+
+/* ── engraving canvases ── */
+.engrave { display: block; width: 100%; height: 100%; }
+.plate { position: relative; overflow: hidden; background: var(--ivory); }
+.plate > .engrave { position: absolute; inset: 0; }
+
+/* ── motion helpers (driven by shared/site.js) ── */
+[data-reveal] { opacity: 0; transform: translate3d(0, 18px, 0); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: calc(var(--d, 0) * 1ms); }
+[data-reveal].in { opacity: 1; transform: none; }
+
+/* scroll-filled text: each word lights up as --fill passes its index */
+.fill .w { opacity: clamp(0.22, calc((var(--fill, 0) * var(--n) - var(--i)) * 0.5 + 0.22), 1); }
+
+.link-arrow { display: inline-flex; align-items: baseline; gap: 0.4em; }
+.link-arrow::after { content: '↗'; font-family: var(--sans); transition: transform 0.35s var(--ease); }
+.link-arrow:hover::after { transform: translate(2px, -2px); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* variant switcher shown on every prototype page */
+.proto-bar {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 1000;
+  display: flex; align-items: center; gap: 2px; padding: 4px;
+  background: rgba(16, 17, 18, 0.82); color: #f5efe5; border: 1px solid rgba(245, 239, 229, 0.16);
+  border-radius: 999px; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.proto-bar a { padding: 7px 11px; border-radius: 999px; white-space: nowrap; opacity: 0.62; transition: opacity 0.2s, background 0.2s; }
+.proto-bar a:hover { opacity: 1; }
+.proto-bar a[aria-current='page'] { opacity: 1; background: rgba(245, 239, 229, 0.14); }
+@media (max-width: 640px) { .proto-bar a span { display: none; } }
+
+/* cross-document page transition (Chromium, Safari 18.2+): a soft curtain */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out 0.45s var(--ease-io) both; }
+::view-transition-new(root) { animation: vt-in 0.7s var(--ease) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-2vh) scale(0.985); filter: blur(4px); } }
+@keyframes vt-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .fill .w { opacity: 1; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}

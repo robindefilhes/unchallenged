@@ -1,0 +1,1627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unchallenged — The name we chose</title>
+<meta name="description" content="Unchallenged is a frontier security research lab on a mission to give defenders a lasting advantage as AI capabilities accelerate.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* ───────────── V4 · The name — quiet, essay-led ───────────── */
+:root {
+  --serif: 'ABC Arizona Flare', 'Newsreader', 'Iowan Old Style', Georgia, serif; /* display face for this variant */
+  --nav-h: 64px;
+  --page: var(--chalk);
+  --fg: #0b2236;
+  --fg-2: #3d4a56;
+  --fg-3: #6b7680;
+  --rule: rgba(9, 50, 82, 0.18);
+  --accent: var(--clay);
+}
+/* Arizona Flare is set looser than Newsreader was: its letters are wider and close up sooner */
+.display { letter-spacing: -0.03em; } .h2 { letter-spacing: -0.024em; } .h3 { letter-spacing: -0.02em; } .logo__word { letter-spacing: -0.018em; }
+body {
+  background: var(--page); color: var(--fg);
+  transition: background-color 1s var(--ease), color 1s var(--ease);
+}
+body[data-tone='carbon'] {
+  --page: var(--carbon); --fg: var(--on-dark-head); --fg-2: var(--on-dark-2); --fg-3: var(--on-dark-3);
+  --rule: rgba(245, 239, 229, 0.16); --accent: var(--copper-light);
+}
+body[data-tone='prussian'] { --page: var(--prussian); --fg: var(--on-dark-head); --fg-2: var(--on-dark-2); --fg-3: var(--on-dark-3); --rule: rgba(249, 230, 207, 0.18); --accent: var(--copper-light); }
+body[data-tone='glow'] { --page: #f8e6d2; --fg: #0b2236; --fg-2: #3f4650; --fg-3: #6f6a66; --rule: rgba(144, 71, 34, 0.24); --accent: var(--clay); }
+
+/* no z-index on main or on the footer: neither may become a stacking context, so the footer's guilloché can run up
+   over the last screen of the cylinder and still screen-blend onto it (tree order keeps both above the fixed glow) */
+main { position: relative; }
+.wrap { width: min(100% - 2 * var(--gutter), 1296px); margin-inline: auto; }
+.mono { color: var(--fg-3); transition: color 1s var(--ease); }
+.accent { color: var(--accent); transition: color 1s var(--ease); }
+
+/* the two dashed guides of the frame run the whole page, from the hero to the foot of the footer. They are fixed to
+   the window (the dashes are scrolled by hand so they travel with the page) and come last in the tree at z-index 0:
+   over every section, under the footer's plate (z 1) and rows (z 2). Difference blending keeps them legible on the
+   light and the dark grounds alike. --c0/--c1 open a gap over the gauge of the turning-text section (set in JS). */
+.guide {
+  position: fixed; top: 0; bottom: 0; left: var(--gutter); z-index: 0; width: 1px; pointer-events: none; mix-blend-mode: difference;
+  background: repeating-linear-gradient(180deg, rgba(249, 230, 207, 0.24) 0 3px, transparent 3px 7px) 0 var(--gy, 0px) / 1px calc(100% + 7px) no-repeat;
+  --cut: rgb(0 0 0 / var(--ca, 1));
+  -webkit-mask-image: linear-gradient(180deg, #000 var(--c0, -1px), var(--cut) var(--c0, -1px), var(--cut) var(--c1, -1px), #000 var(--c1, -1px));
+  mask-image: linear-gradient(180deg, #000 var(--c0, -1px), var(--cut) var(--c0, -1px), var(--cut) var(--c1, -1px), #000 var(--c1, -1px));
+}
+.guide--r { left: auto; right: var(--gutter); }
+
+/* warm copper glow that breathes in behind the ambitions movement */
+.glow {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease);
+  background:
+    radial-gradient(90% 70% at 50% 112%, rgba(255, 160, 96, 0.78) 0%, rgba(250, 190, 142, 0.5) 38%, rgba(248, 230, 210, 0) 72%),
+    radial-gradient(60% 45% at 12% 105%, rgba(197, 120, 72, 0.42) 0%, rgba(197, 120, 72, 0) 70%),
+    radial-gradient(70% 50% at 92% 100%, rgba(255, 204, 162, 0.6) 0%, rgba(255, 204, 162, 0) 70%);
+}
+body[data-tone='glow'] .glow { opacity: 1; }
+
+.skip { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 999px; background: var(--on-dark-head); color: #0b2236; font-size: 14px; transition: top 0.2s; }
+.skip:focus { top: 10px; }
+
+/* ───────────── nav: the mark in its square (the menu button) · the name · contact ───────────── */
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 60; height: var(--nav-h);
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 14px;
+  padding-inline: var(--gutter); color: var(--fg);
+  background: color-mix(in srgb, var(--page) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--rule);
+  transition: background-color 0.6s var(--ease), color 0.6s var(--ease), border-color 0.6s var(--ease);
+}
+.nav[data-mode='over'], .nav[data-mode='sky'], .nav[data-mode='night'], .nav[data-mode='menu'] {
+  background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.nav[data-mode='over'], .nav[data-mode='night'], .nav[data-mode='menu'] { color: var(--on-dark); }
+.nav[data-mode='sky'] { color: var(--prussian); }
+/* the menu button: a square that holds the mark while the menu is closed (filled on hover, the mark knocked out);
+   open, it turns copper and the mark gives way to a cross */
+.nav { --inv: var(--page); } /* the colour behind the nav, for what is knocked out of a filled button */
+.nav[data-mode='over'], .nav[data-mode='night'] { --inv: var(--carbon); } .nav[data-mode='menu'] { --inv: var(--carbon); }
+.nav[data-mode='sky'] { --inv: var(--ivory); }
+.nav__menu { --e: cubic-bezier(0.68, 0, 0, 1); justify-self: start; display: inline-flex; align-items: center; height: 48px; }
+.mico {
+  position: relative; flex: none; width: 44px; height: 44px; border: 1px solid currentColor; /* a square, like every button of the page */
+  transition: background-color 0.6s var(--e), border-color 0.6s var(--e);
+}
+.mico__mark {
+  position: absolute; inset: 0; margin: auto; width: 29px; aspect-ratio: 86 / 73; background: currentColor;
+  -webkit-mask: url('../assets/svg/cerberus-mark.svg') center / contain no-repeat; mask: url('../assets/svg/cerberus-mark.svg') center / contain no-repeat;
+  transition: background-color 0.6s var(--e), opacity 0.45s var(--e), scale 0.6s var(--e);
+}
+.mico i {
+  position: absolute; left: 50%; width: 18px; height: 1px; background: #0b2236; translate: -50% 0; opacity: 0;
+  transition: rotate 0.6s var(--e), opacity 0.45s var(--e);
+}
+.mico i:first-of-type { top: 49%; } .mico i:last-of-type { bottom: 49%; rotate: 90deg; }
+@media (hover: hover) {
+  .nav__menu:hover .mico { background-color: currentColor; }
+  .nav__menu:hover .mico__mark { background-color: var(--inv); }
+}
+.nav__menu[aria-expanded='true'] .mico { background-color: var(--copper); border-color: var(--copper); }
+.nav__menu[aria-expanded='true'] .mico__mark { opacity: 0; scale: 0.6; }
+.nav__menu[aria-expanded='true'] .mico i { opacity: 1; }
+.nav__menu[aria-expanded='true'] .mico i:first-of-type { rotate: 45deg; }
+.nav__menu[aria-expanded='true'] .mico i:last-of-type { rotate: 135deg; }
+.nav .logo { justify-self: start; }
+/* when the menu opens, the name and Contact are taken away by the top edge of the sheet as it passes them: they are cut
+   at the height of that edge, on the same clock (--drop is where the edge is; set in JS with the sheet's pose) */
+.nav .logo, .nav__contact {
+  align-self: stretch; clip-path: inset(var(--drop, 0px) -24px -24px -24px);
+  transition: clip-path var(--t, 1.2s) var(--te, cubic-bezier(0.6, 0, 0, 1));
+}
+.nav__contact { justify-self: end; font-size: 15px; display: inline-flex; align-items: center; }
+@media (max-width: 560px) {
+  .nav .logo__word { font-size: 20px; }
+}
+
+/* the menu, after cominvi.com.mx. Nothing slides over the page: the page itself steps back — it shrinks by the width of
+   two margins, rounds its corners and drops, top edge first — and the links are found behind it, on the dark ground,
+   each riding up into its line from a different depth. Timing and figures are the reference's: 1.2s on
+   cubic-bezier(0.6, 0, 0, 1); links set 13.5rem down in three columns; the page comes to rest 9em under them. */
+.menu {
+  --em: calc(clamp(992px, 100vw, 1920px) / 90); /* the reference's fluid em: 16px at a 1440 window */
+  --sq: 1.5em; --gap: 0.8em; /* the copper square of a link and the room after it */
+  --row: 3em; --cap: 2.2em; /* one line of links (the reference sets 2.3em; opened up here) and the height of its type */
+  position: fixed; inset: 0; z-index: 0; font-size: var(--em); background: var(--carbon); color: var(--on-dark-head); /* the page's own black */
+  visibility: hidden;
+}
+.menu.is-on { visibility: visible; }
+.menu__cols { position: absolute; inset: 13.5rem 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 1em; padding-inline: var(--gutter); }
+/* each column is as wide as what it holds, and the room left over is shared equally between them */
+.menu__col { flex: none; display: flex; flex-direction: column; }
+/* a line keeps room on its right for the square that slides in on hover, without that room counting in the column's width */
+.menu__item { display: flex; align-items: center; gap: 1.1em; height: var(--row); overflow: hidden; margin-right: calc(-1 * (0.95 * var(--sq) + var(--gap))); }
+.mlink {
+  display: flex; align-items: center; gap: var(--gap);
+  translate: 0 var(--rise, 8em); transform: translateX(calc(-1 * (var(--sq) + var(--gap))));
+  transition: translate 1.2s cubic-bezier(0.6, 0, 0, 1), transform 0.5s cubic-bezier(0.6, 0, 0, 1);
+}
+.menu.is-open .mlink { translate: 0 0; }
+.mlink__sq { display: grid; place-items: center; flex: none; width: var(--sq); height: var(--sq); background: var(--copper); color: #0b2236; font-family: var(--sans); font-size: 0.95em; line-height: 1; }
+.mlink__label { font-family: var(--serif); font-size: 2.2em; line-height: 1; letter-spacing: -0.026em; white-space: nowrap; }
+@media (hover: hover) { .mlink:hover { transform: none; } }
+.mlink:focus-visible { transform: none; }
+/* first column: the mark alone, as tall as the three lines of links, on the left-hand margin */
+.menu__col--mark { justify-content: center; height: calc(3 * var(--row)); overflow: hidden; }
+.menu__mark {
+  display: block; height: calc(2 * var(--row) + var(--cap)); aspect-ratio: 86 / 73; background: currentColor; /* from the top of the first line of type to the foot of the third */
+  -webkit-mask: url('../assets/svg/cerberus-mark.svg') center / contain no-repeat; mask: url('../assets/svg/cerberus-mark.svg') center / contain no-repeat;
+  translate: 0 var(--rise, 12em); transition: translate 1.2s cubic-bezier(0.6, 0, 0, 1);
+}
+.menu.is-open .menu__mark { translate: 0 0; }
+.menu__social { display: flex; gap: 1.1em; translate: 0 var(--rise, 8em); transition: translate 1.2s cubic-bezier(0.6, 0, 0, 1); }
+.menu.is-open .menu__social { translate: 0 0; }
+.menu__social a { display: block; width: 1.5em; height: 1.5em; color: var(--copper-light); transition: opacity 0.2s; }
+.menu__social svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.menu__social:has(a:hover) a:not(:hover) { opacity: 0.6; }
+@media (max-width: 991px) {
+  .menu { --em: calc(clamp(768px, 100vw, 991px) / 52.125); }
+  .menu__cols { top: 5.625rem; }
+  .menu { --row: 3.2em; --cap: 2.25em; }
+  .mlink__label { font-size: 2.25em; }
+  .menu__col--mark { display: none; } /* three columns already fill a tablet */
+}
+@media (max-width: 767px) {
+  .menu { --em: calc(clamp(480px, 100vw, 767px) / 34.375); }
+  .menu__cols { flex-direction: column; gap: 0; }
+  .menu__col--mark { display: flex; position: absolute; right: var(--gutter); bottom: 0; } /* beside the last three lines */
+}
+@media (max-width: 479px) { .menu { --em: calc(clamp(320px, 100vw, 479px) / 24.375); } }
+
+/* everything that scrolls lives in .page, which carries the page colour so it can step back as one sheet. While it is
+   held (menu open or moving) it is cut to the window it showed and transformed about that window's top edge; the
+   glow and the guides, fixed to the window until then, are pinned to the same window by hand. */
+.page { position: relative; z-index: 1; background: var(--page); transition: background-color 1s var(--ease); }
+.page.is-held {
+  transform-origin: 50% var(--sy); transform: translate3d(0, var(--drop, 0px), 0) scale(var(--sc, 1));
+  clip-path: inset(var(--sy) 0 calc(100% - var(--sy) - var(--vh)) 0); /* square corners */
+  transition: transform var(--t, 1.2s) var(--te, cubic-bezier(0.6, 0, 0, 1)), clip-path 1.2s cubic-bezier(0.6, 0, 0, 1), background-color 1s var(--ease);
+  cursor: pointer;
+}
+.page.is-held > .glow, .page.is-held > .guide { position: absolute; top: var(--sy); bottom: auto; height: var(--vh); }
+/* a hairline round the sheet, for the sections as dark as the ground */
+.page.is-held::after {
+  content: ''; position: absolute; inset: var(--sy) 0 auto; height: var(--vh); z-index: 70; pointer-events: none;
+  border: 1px solid rgba(249, 230, 207, 0.2); opacity: var(--edge, 0); transition: opacity 0.6s var(--ease);
+}
+
+/* ───────────── hero (Corridor): full-bleed plate, headline left ───────────── */
+.hero { position: relative; height: 165vh; }
+.hero__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--night); color: var(--on-dark); }
+.hero__plate { position: absolute; inset: -3%; transform: scale(calc(1 + var(--p, 0) * 0.07)); transform-origin: 62% 46%; will-change: transform; }
+.hero__shade {
+  position: absolute; inset: 0; pointer-events: none; opacity: calc(1 - var(--light, 0)); /* lifts as the plate turns chalk */
+  background:
+    linear-gradient(90deg, rgba(8, 20, 31, 0.9) 0%, rgba(8, 20, 31, 0.72) 30%, rgba(8, 20, 31, 0.22) 60%, rgba(8, 20, 31, 0) 80%),
+    linear-gradient(0deg, rgba(8, 20, 31, 0.7) 0%, rgba(8, 20, 31, 0) 46%),
+    linear-gradient(180deg, rgba(8, 20, 31, 0.5) 0%, rgba(8, 20, 31, 0) 22%),
+    rgba(9, 34, 56, 0.16);
+}
+.hero__copy {
+  position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(84px, 12vh, 132px); max-width: 880px;
+  transform: translate3d(0, calc(var(--p, 0) * -22vh), 0); opacity: calc(1 - var(--p, 0) * 2.6);
+}
+.hero__kicker { color: var(--copper-light); margin-bottom: clamp(18px, 3vh, 30px); display: flex; align-items: center; gap: 12px; }
+.hero__kicker::before { content: ''; width: 28px; height: 1px; background: currentColor; }
+.hero h1 { font-size: clamp(38px, 5.5vw, 82px); color: var(--on-dark-head); max-width: 12.6em; }
+.hero__sub { margin-top: clamp(18px, 3vh, 30px); max-width: 33em; color: #e0e0db; }
+.hero__cta { margin-top: clamp(24px, 4vh, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+/* calls to action — square corners, one component for the whole page. On hover or keyboard focus the row slides one
+   square to the right: the arrow leaves by the right edge while its copper twin comes in from the left
+   (travel, 0.5 s and easing as measured on the reference) */
+.cta { --sq: 36px; --in: 5px; display: inline-flex; overflow: hidden; border-radius: 0; font-size: 15px; white-space: nowrap; background: var(--on-dark-head); color: #0b2236; }
+.cta__in { position: relative; display: flex; align-items: center; padding: var(--in) var(--in) var(--in) 0; transition: transform 0.5s cubic-bezier(0.6, 0, 0, 1); }
+.cta__label { padding: 0 22px; }
+.cta__sq { display: grid; place-items: center; flex: none; width: var(--sq); height: var(--sq); background: #0b2236; color: var(--on-dark-head); font-family: var(--sans); font-size: 15px; line-height: 1; letter-spacing: 0; }
+.cta__sq--in { position: absolute; top: var(--in); left: calc(-1 * var(--sq)); background: var(--copper); color: #0b2236; }
+@media (hover: hover) { .cta:hover .cta__in { transform: translateX(calc(var(--sq) + var(--in))); } }
+.cta:focus-visible .cta__in { transform: translateX(calc(var(--sq) + var(--in))); }
+.cta--l { --sq: 40px; font-size: 17px; letter-spacing: -0.013em; }
+.cta--tint { background: rgba(249, 230, 207, 0.13); color: var(--on-dark-head); transition: background-color 0.5s cubic-bezier(0.6, 0, 0, 1), color 0.5s cubic-bezier(0.6, 0, 0, 1); }
+.cta--tint .cta__sq:not(.cta__sq--in) { background: rgba(249, 230, 207, 0.16); color: inherit; transition: inherit; }
+/* hovered, the tinted button turns into the solid one in its hovered state: chalk ground, dark label, copper square */
+@media (hover: hover) {
+  .cta--tint:hover { background: var(--on-dark-head); color: #0b2236; }
+  .cta--tint:hover .cta__sq:not(.cta__sq--in) { background: #0b2236; color: var(--on-dark-head); }
+}
+.cta--tint:focus-visible { background: var(--on-dark-head); color: #0b2236; }
+.cta--tint:focus-visible .cta__sq:not(.cta__sq--in) { background: #0b2236; color: var(--on-dark-head); }
+@media (prefers-reduced-motion: reduce) { .cta__in, .cta--tint, .cta--tint .cta__sq { transition: none; } }
+.textlink { font-size: 15px; border-bottom: 1px solid currentColor; padding-bottom: 3px; opacity: 0.86; transition: opacity 0.3s; }
+.textlink:hover { opacity: 1; }
+.hero__scroll { position: absolute; right: var(--gutter); bottom: clamp(84px, 12vh, 132px); color: var(--on-dark-2); opacity: calc(1 - var(--p, 0) * 6); writing-mode: vertical-rl; }
+@media (max-width: 760px) { .hero__scroll { display: none; } }
+
+/* the soft dome (Corridor): a huge feathered ellipse of the page colour rising from below */
+.dome {
+  position: absolute; left: 50%; top: 100%; width: 260vw; height: 200vh; margin-left: -130vw; pointer-events: none;
+  background: radial-gradient(closest-side, var(--page) 80%, color-mix(in srgb, var(--page) 62%, transparent) 90%, transparent 100%);
+  transform: translate3d(0, calc(var(--dome, 0) * -136vh), 0); will-change: transform;
+}
+
+/* ───────────── the essay ───────────── */
+.movement { padding-block: clamp(120px, 24vh, 260px); text-align: center; }
+.movement--first { padding-top: clamp(28px, 6vh, 72px); }
+.movement .mono { display: block; margin-bottom: clamp(28px, 5vh, 56px); }
+.essay {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(25px, 2.95vw, 42px); line-height: 1.17; letter-spacing: -0.022em;
+  max-width: 23em; margin-inline: auto; text-wrap: balance;
+}
+.essay + .essay { margin-top: clamp(48px, 10vh, 120px); }
+.essay--key { font-size: clamp(30px, 4.1vw, 60px); line-height: 1.08; letter-spacing: -0.04em; max-width: 17.5em; }
+.essay--quiet { font-size: clamp(20px, 1.9vw, 27px); line-height: 1.3; letter-spacing: -0.022em; max-width: 27em; color: var(--fg-2); transition: color 1s var(--ease); }
+.ornament { width: 40px; aspect-ratio: 86 / 73; margin: clamp(48px, 9vh, 96px) auto 0; background: var(--accent); opacity: 0.9;
+  -webkit-mask: url('../assets/svg/cerberus-mark.svg') center / contain no-repeat; mask: url('../assets/svg/cerberus-mark.svg') center / contain no-repeat; transition: background-color 1s var(--ease); }
+
+/* ───────────── three ambitions (Fourmula rotator) ───────────── */
+.amb { position: relative; height: 340vh; }
+.amb__stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-items: center; }
+.amb__grid { display: grid; grid-template-columns: minmax(150px, 0.24fr) 1fr; gap: clamp(20px, 4vw, 64px); align-items: start; }
+.amb__label { padding-top: 0.9em; display: grid; gap: 10px; border-top: 1px solid var(--rule); }
+.amb__count { font-variant-numeric: tabular-nums; color: var(--accent); }
+.amb__big { font-family: var(--serif); font-size: clamp(27px, 5.5vw, 86px); line-height: 1.06; letter-spacing: -0.03em; }
+.amb__fixed { color: var(--fg-3); }
+.amb__window { height: calc(3.18em - var(--step, 0) * 1.06em); overflow: hidden; transition: height 0.95s var(--ease); }
+.amb__list { transform: translate3d(0, calc(var(--step, 0) * -1.06em), 0); transition: transform 0.95s var(--ease); }
+.amb__list li { white-space: nowrap; opacity: 0.1; transition: opacity 0.8s var(--ease); }
+.amb__list li.is-next { opacity: 0.26; }
+.amb__list li.is-on { opacity: 1; }
+.amb__list li.is-past { opacity: 0; }
+.amb__paras { position: relative; margin-top: clamp(24px, 4.5vh, 48px); min-height: 9.5em; max-width: 31em; font-size: clamp(18px, 1.55vw, 22px); }
+.amb__paras p { position: absolute; inset: 0 0 auto 0; opacity: 0; transform: translateY(14px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); color: var(--fg-2); }
+.amb__paras p.is-on { opacity: 1; transform: none; transition-delay: 0.15s; }
+.amb__paras .mono { display: block; margin-bottom: 10px; color: var(--accent); }
+.amb__ticks { display: flex; gap: 6px; margin-top: 6px; }
+.amb__ticks i { width: 28px; height: 2px; background: var(--rule); transition: background 0.5s; }
+.amb__ticks i.is-on { background: var(--accent); }
+@media (max-width: 760px) {
+  .amb__grid { grid-template-columns: 1fr; }
+  .amb__label { display: flex; justify-content: space-between; align-items: center; }
+  .amb__ticks { display: none; }
+  .amb__paras { min-height: 12.5em; }
+}
+
+/* ───────────── the lab (after planhat.com/frontier, and the graph-paper card of V3) ─────────────
+   One sheet of squared paper, as wide as the page: 18 squares between the page's dashed guides (6 on a tablet or a
+   phone), and everything sits on the squares. The sheet has windows cut out of it, square by square, and what lies
+   under it travels with it (nothing is pinned): the lab's own plate, once, under the title and the problem; then,
+   from the approach down, the scene of the footer in its three planes, which slide over one another as they come up
+   exactly as they do in the footer. Each window comes up closed and opens one square at a time as it climbs the screen (as V3's mosaic does). Four levels of reading: lines set in Prussian bars (title,
+   statements, closing line), copper tabs (where you are), plain panels (the running text), and small figure marks.
+   The windows and the ruling are drawn in JS from the grid itself (a mask and a background). */
+.lab { position: relative; }
+.lab__plate { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* --cut (set in JS) is where the third band begins: the lab's plate above it, the footer's scene below */
+.lab__pic { position: absolute; inset: 0 0 auto; height: var(--cut, 54%); } /* which part of the plate it shows is chosen in JS, see `lay` */
+.lab__pic .engrave { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lab__scene { position: absolute; inset: var(--cut, 54%) 0 0; overflow: hidden; container-type: size; background: var(--prussian); }
+/* the footer's frame, 2720 × 1530 units, covering the box and standing on its foot; its planes keep the footer's own
+   classes (image, mask, opacity) and only take their place in the frame here */
+.lab__frame {
+  --fw: max(100cqw, calc(100cqh * 2720 / 1530)); --u: calc(var(--fw) / 2720); --land: calc(var(--u) * 511); --rise: calc(var(--u) * 680);
+  position: absolute; left: 50%; bottom: 0; width: var(--fw); aspect-ratio: 2720 / 1530; translate: -50% 0;
+}
+.lab__frame::before { /* the footer's copper dusk, on the horizon */
+  content: ''; position: absolute; inset: auto 0 0; height: calc(var(--land) + var(--rise));
+  background:
+    radial-gradient(ellipse 46% calc(var(--rise) * 0.62) at 50% calc(100% - var(--land)), rgba(255, 204, 162, 0.5) 0%, rgba(255, 204, 162, 0) 100%),
+    linear-gradient(to top,
+      rgba(9, 50, 82, 0) 0, rgba(9, 50, 82, 0) calc(var(--land) * 0.3), #c57848 calc(var(--land) * 0.9), #e2a070 var(--land),
+      #c57848 calc(var(--land) + var(--rise) * 0.09), rgba(160, 86, 84, 0.86) calc(var(--land) + var(--rise) * 0.24),
+      rgba(104, 68, 104, 0.62) calc(var(--land) + var(--rise) * 0.42), rgba(52, 58, 98, 0.34) calc(var(--land) + var(--rise) * 0.64),
+      rgba(9, 50, 82, 0) 100%);
+}
+.lab__frame .foot__sky { top: calc(var(--u) * -348); }
+.lab__frame .foot__mid { top: calc(var(--u) * 568); }
+.lab__frame .foot__fore { top: calc(var(--u) * 396); }
+.lab__sheet { position: relative; container-type: inline-size; }
+.lab__paper {
+  position: absolute; inset: 0; background-color: var(--page); transition: background-color 1s var(--ease);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.lab__bands { position: relative; --cols: 18; --cell: calc((100cqw - 2 * var(--gutter)) / var(--cols)); }
+/* a band is one moment of the section: its own rows, the page's columns (gutter, squares, gutter) */
+.lab__band {
+  display: grid; grid-template-columns: var(--gutter) repeat(var(--cols), minmax(0, 1fr)) var(--gutter);
+  grid-template-rows: repeat(var(--rows), var(--cell)); grid-auto-rows: auto;
+}
+.lab__band > *, .lines > * { grid-area: var(--d); min-width: 0; }
+.lines { display: contents; }
+.only-m { display: none !important; }
+/* the squares that close a window (made in JS, one per square of every window). --g is how many rows of the band have
+   come up over the fold, --k the row a square waits for: its own, a little more, and a random wait of up to four */
+.ltile { background: var(--page); box-shadow: inset 1px 1px 0 rgb(9 50 82 / 0.13); opacity: clamp(0, calc(1 - (var(--g, 0) - var(--k))), 1); transition: background-color 1s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .ltile { display: none; } }
+/* a square that is fading is painted with the positioned boxes: everything set on the sheet is positioned too, and comes later */
+.lab__band > :not(.ltile):not(.lwin), .lines > * { position: relative; }
+
+/* level 1 and 2 — a line of type in a bar, one row high (the title: two) */
+.lbar {
+  --bar: var(--prussian); --ink: var(--on-dark-head);
+  display: flex; align-items: center; padding-inline: calc(var(--cell) * 0.3); background: linear-gradient(var(--bar), var(--bar)) 0 0 / 100% 100% no-repeat; color: var(--ink);
+  font-family: var(--serif); font-weight: 400; line-height: 1; letter-spacing: -0.03em; white-space: nowrap;
+}
+.lbar--end { justify-content: flex-end; }
+.lab__title .lbar { font-size: min(86px, calc(var(--cell) * 86 / 72)); /* 86px, and smaller only where a square is under 72px (a window narrower than 1440); wider, its bars are shortened to the words in JS */ letter-spacing: -0.012em; text-transform: uppercase; padding-inline: calc(var(--cell) * 0.34); }
+.lab__say .lbar { font-size: calc(var(--cell) * 0.5); }
+.lab__end .lbar { font-size: calc(var(--cell) * 0.56); }
+/* a tab: where you are */
+.ltab {
+  --bar: var(--copper); --ink: #0b2236;
+  display: flex; align-items: center; padding-inline: calc(var(--cell) * 0.3); background: linear-gradient(var(--bar), var(--bar)) 0 0 / 100% 100% no-repeat; color: var(--ink);
+  font-family: var(--mono); font-weight: 500; font-size: clamp(10px, calc(var(--cell) * 0.17), 14px); line-height: 1; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
+}
+.lmark { --bar: var(--copper); background: linear-gradient(var(--bar), var(--bar)) 0 0 / 100% 100% no-repeat; }
+/* level 3 — running text on a plain panel (its height is rounded up to whole squares in JS) */
+.ltext {
+  align-self: start; box-sizing: border-box; min-height: 100%; padding: calc(var(--cell) * 0.34) calc(var(--cell) * 0.38);
+  background: var(--page); color: var(--fg-2); font-size: clamp(13.5px, calc(var(--cell) * 0.215), 18px); line-height: 1.5; text-wrap: pretty;
+  transition: background-color 1s var(--ease), opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+.ltext--def { color: var(--fg); font-size: calc(var(--cell) * 0.33); line-height: 1.3; letter-spacing: -0.012em; }
+/* the name and the promise, set in the serif at the height of the sans around them: Arizona Flare stands 0.474em /
+   0.695em tall (x-height / capitals) against Geist's 0.53em / 0.71em, hence 1.07em */
+.ltext .black { font-family: var(--serif); font-weight: 400; font-size: 1.07em; line-height: 0; letter-spacing: -0.012em; }
+/* level 4 — figure marks under the windows */
+.lfig { align-self: start; padding-top: calc(var(--cell) * 0.16); font-family: var(--mono); font-weight: 500; font-size: clamp(9.5px, calc(var(--cell) * 0.15), 12px); line-height: 1.3; letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-3); white-space: nowrap; }
+.lfig--end { text-align: right; }
+/* bars and tabs are drawn across, left to right, as they come into the window, and their words follow (the ground is a
+   gradient so its width can grow; nothing is clipped, or the observer that starts the reveal would never see them) */
+.lbar[data-reveal], .ltab[data-reveal], .lmark[data-reveal] {
+  opacity: 1; transform: none; background-size: 0% 100%; color: transparent;
+  transition: background-size 0.9s var(--ease-io) calc(var(--j, 0) * 110ms), color 0.5s var(--ease) calc(var(--j, 0) * 110ms + 380ms);
+}
+.lbar[data-reveal].in, .ltab[data-reveal].in, .lmark[data-reveal].in { background-size: 100% 100%; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .lbar[data-reveal], .ltab[data-reveal], .lmark[data-reveal] { background-size: 100% 100%; color: var(--ink); transition: none; } }
+@media (max-width: 1099px) {
+  .lab__bands { --cols: 6; }
+  .lab__band { grid-template-rows: repeat(var(--rows-m), var(--cell)); }
+  .lab__band > *, .lines > * { grid-area: var(--m, var(--d)); }
+  .only-d { display: none !important; } .only-m { display: revert !important; }
+  .lab__title .lbar { font-size: calc(var(--cell) * 0.5); padding-inline: calc(var(--cell) * 0.24); }
+  /* a statement is one bar here, its lines running on */
+  .lines--run { display: block; align-content: center; padding-inline: calc(var(--cell) * 0.3); background: var(--prussian); color: var(--on-dark-head); }
+  .lines--run .lbar, .lines--run .lbar[data-reveal] { display: inline; padding: 0; background: none; color: inherit; white-space: normal; }
+  .lab__say .lbar { font-size: calc(var(--cell) * 0.36); line-height: 1.16; }
+  .lab__end .lbar { font-size: calc(var(--cell) * 0.36); line-height: 1.16; }
+  .ltext { font-size: clamp(14px, calc(var(--cell) * 0.26), 19px); padding: calc(var(--cell) * 0.36) calc(var(--cell) * 0.3); }
+  .ltext--def { font-size: clamp(17px, calc(var(--cell) * 0.33), 30px); }
+  .ltab { font-size: clamp(10px, calc(var(--cell) * 0.19), 14px); }
+}
+
+/* ───────────── three areas (after fourmula.ai, "From idea to assets in four steps.") ─────────────
+   Set to that section's own measure: --u is its fluid rem (13.3px at a 1440 window) and every figure below is the
+   reference's, in that unit. A ruled head, then one full-screen card per area. Each card but the last stays pinned for
+   one screen while the next rides up over it, and meanwhile backs away: 0.7 scale, tilted 40° back, a few degrees
+   askew, fading from 80% (driven in JS). The cards sit above the page's dashed guides. */
+.work { --u: min(0.9346vw, 23.75px); --line: rgba(249, 230, 207, 0.2); padding-top: calc(10 * var(--u)); }
+.work__head {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: calc(2 * var(--u));
+  padding: calc(2 * var(--u)) var(--gutter) calc(6 * var(--u)); border-top: 1px solid var(--rule); transition: border-color 1s var(--ease);
+}
+.work__title { font-family: var(--serif); font-weight: 400; font-size: calc(5.5 * var(--u)); line-height: 0.98; letter-spacing: -0.03em; }
+.work__copy { font-size: max(calc(1.125 * var(--u)), 14px); line-height: 1.5; text-align: right; }
+.work__slides { position: relative; z-index: 1; }
+.wslide { position: sticky; top: 0; height: 100vh; height: 100svh; perspective: 250vw; }
+.wslide:last-child { position: relative; }
+.wcard { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--on-dark-head); will-change: transform; }
+.wcard--1 { background-image: linear-gradient(var(--clay), var(--copper)); }
+.wcard--2 { background: var(--prussian); }
+/* the footer's ground on a card: its guilloché, printed light-on-black and screened onto the Prussian, travelling —
+   drawn finer here (the 0.6 pitch of the footer's planes) and turned a quarter, so the waves run across the card */
+.wcard__ground { position: absolute; inset: 0; z-index: 0; pointer-events: none; mix-blend-mode: screen; }
+.wcard__ground .engrave { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wcard--3 { background-image: linear-gradient(var(--prussian), var(--steel) 23%, var(--copper)); }
+.wcard__top {
+  flex: none; display: flex; flex-direction: column; align-items: center; width: 100%;
+  padding: max(calc(7.5 * var(--u)), calc(var(--nav-h) + 3.4 * var(--u))) var(--gutter) 0;
+}
+.wcard__title { position: relative; display: flex; justify-content: center; align-items: flex-start; width: 100%; padding-bottom: calc(1.5 * var(--u)); }
+.wcard__title h3 { flex: 1; font-family: var(--serif); font-weight: 400; font-size: calc(4 * var(--u)); line-height: 1; letter-spacing: -0.03em; }
+/* the reference hangs this 5rem above the title, where its header leaves room; here the nav's mark sits there */
+.wcard__tag { position: absolute; margin-top: calc(-2.9 * var(--u)); font-family: var(--mono); font-size: calc(1.35 * var(--u)); font-weight: 500; line-height: 1.5; letter-spacing: 0.02em; opacity: 0.4; }
+.wcard__num { flex: 1; text-align: right; font-family: var(--mono); font-weight: 300; font-size: calc(7 * var(--u)); line-height: 1; letter-spacing: -0.06em; font-variant-numeric: lining-nums; }
+.wcard__info { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; width: 100%; }
+.wcard__cell { grid-area: 1 / 1; min-height: calc(5.25 * var(--u)); padding: calc(1.5 * var(--u)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.wcard__right { grid-area: 1 / 2 / span 2; min-height: calc(14 * var(--u)); padding: calc(1.5 * var(--u)); border: 1px solid var(--line); border-bottom: 0; }
+.wcard__chip { display: flex; align-items: flex-start; gap: calc(0.75 * var(--u)); font-family: var(--mono); font-size: max(calc(0.85 * var(--u)), 12px); font-weight: 500; line-height: 1.5; }
+.wcard__chip::before {
+  content: ''; flex: none; width: calc(0.44 * var(--u)); height: calc(0.44 * var(--u)); margin-top: calc((1.5em - 0.44 * var(--u)) / 2);
+  border-radius: calc(0.1 * var(--u)); background: currentColor;
+}
+.wcard__copy {
+  grid-area: 2 / 1; padding: calc(1.75 * var(--u)) calc(3 * var(--u)) calc(1.75 * var(--u)) 0;
+  font-size: calc(1.5 * var(--u)); font-weight: 500; line-height: 1.15; text-wrap: pretty;
+}
+.wcard__copy p:first-child { text-indent: calc(1.75 * var(--u)); }
+.wcard__copy p + p { color: rgba(243, 233, 215, 0.5); }
+.wcard__bottom { position: relative; flex: 1; min-height: 0; width: 100%; }
+.wcard__bottom::after {
+  content: ''; position: absolute; inset: auto 0 0 0; z-index: 2; height: calc(10 * var(--u));
+  background-image: linear-gradient(rgba(197, 120, 72, 0), var(--copper));
+}
+.wcard__art { position: absolute; top: calc(3 * var(--u)); left: 50%; width: min(calc(80 * var(--u)), 1080px); aspect-ratio: 16 / 9; transform: translateX(-50%); }
+/* a card whose picture is its ground: the right two thirds of the card, top to bottom, behind the title, the ruled
+   cells and the button — a 4:3 picture, so at a laptop's proportions nearly all of it shows, its subject right of the
+   centre rule. No plate under the text, no copper fade at the foot. */
+.wcard__bg {
+  position: absolute; inset: 0 0 0 35%; z-index: 0; overflow: hidden; --at: 78%;
+  /* no edge: the plate comes up out of the card's ground under the end of the text column and is whole just past the
+     centre rule (its ink is the ground's own Prussian, so only the paper between the lines has to fade in) */
+  --fade: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, 0.07) 8%, rgba(0, 0, 0, 0.26) 18%, rgba(0, 0, 0, 0.58) 29%, rgba(0, 0, 0, 0.86) 39%, #000 48%);
+  /* …except beside the text: from the rule under the title (--cut0) down to the foot of the button (--cut) the
+     picture is cut square on the centre rule (15 of this box's 65 hundredths of the card), as if a block had been
+     taken out of it, and the column sits on plain ground. Above and below, the fade. Both marks are measured in JS. */
+  --rule: calc(15 / 65 * 100%); --notch: linear-gradient(90deg, transparent var(--rule), #000 var(--rule));
+  -webkit-mask-image: var(--fade), var(--notch), var(--fade); mask-image: var(--fade), var(--notch), var(--fade);
+  -webkit-mask-size: 100% var(--cut0, 0px), 100% calc(var(--cut, 0px) - var(--cut0, 0px)), 100% calc(100% - var(--cut, 0px));
+  mask-size: 100% var(--cut0, 0px), 100% calc(var(--cut, 0px) - var(--cut0, 0px)), 100% calc(100% - var(--cut, 0px));
+  -webkit-mask-position: 0 0, 0 var(--cut0, 0px), 0 100%; mask-position: 0 0, 0 var(--cut0, 0px), 0 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+/* the plate keeps the picture's own 4:3 and is hung at --at of the spare height (the engine fills its canvas from the
+   centre, so the framing is done here); in a box taller than 4:3 it simply fills it */
+.wcard__plate { position: absolute; top: var(--at); left: 0; width: 100%; aspect-ratio: 4 / 3; min-height: 100%; transform: translateY(calc(-1 * var(--at))); }
+.wcard__plate .engrave { position: absolute; inset: 0; }
+/* the machine hanging under the dome is a plane of its own, the same plate cut to its outline (the hall behind it is
+   filled in). It starts drawn up into the dome and comes down as the page scrolls (--lift 1 → 0, set in JS; 11% of the
+   picture's height, spread over more than a screen of scroll so it moves slowly), and only ever shows through the arch's opening, which is a second, fixed cut. */
+.wcard__arch, .wcard__tube { position: absolute; inset: 0; }
+.wcard__arch { -webkit-mask: url('../assets/img/training-arch-alpha.png?v=1') center / cover no-repeat; mask: url('../assets/img/training-arch-alpha.png?v=1') center / cover no-repeat; }
+.wcard__tube {
+  -webkit-mask: url('../assets/img/training-tube-alpha.png?v=1') center / cover no-repeat; mask: url('../assets/img/training-tube-alpha.png?v=1') center / cover no-repeat;
+  translate: 0 calc(var(--lift, 0) * -11%); will-change: translate;
+}
+.wcard__bg::after { /* the nav, the number and the small label of the right-hand cell stay legible over the engraved lines */
+  content: ''; position: absolute; inset: 0 0 auto; height: 62%;
+  background-image: linear-gradient(rgba(9, 50, 82, 0.72), rgba(9, 50, 82, 0.5) 55%, rgba(9, 50, 82, 0)); /* the ground's own blue, so the veil joins the card and not a darker band */
+}
+.wcard--bg .wcard__top { position: relative; z-index: 1; }
+.wcard--bg .wcard__bottom::after { content: none; }
+/* the titles arrive word by word, struck in copper first (the reference's orange flash) */
+.flash .fw { opacity: 0; }
+.flash.in .fw { animation: flash 0.35s calc(var(--i) * 0.1s) both; }
+@keyframes flash {
+  0% { opacity: 0; color: var(--copper); animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1); }
+  57% { opacity: 1; color: var(--copper); animation-timing-function: linear; }
+  71% { opacity: 1; color: var(--copper-light); }
+  100% { opacity: 1; color: inherit; }
+}
+/* no room for a card in one screen (or motion turned down): the cards simply follow one another */
+.work__slides.is-flat .wslide { position: relative; height: auto; perspective: none; }
+.work__slides.is-flat .wcard { position: relative; inset: auto; min-height: 100vh; min-height: 100svh; }
+.work__slides.is-flat .wcard__bottom { min-height: calc(26 * var(--u)); }
+@media (max-width: 991px) {
+  .work { --u: 1.878vw; }
+  .work__head { flex-direction: column; align-items: flex-start; gap: calc(5 * var(--u)); padding-bottom: calc(2 * var(--u)); }
+  .work__title { font-size: calc(4.5 * var(--u)); }
+  .work__copy { text-align: left; }
+  .wcard__num { font-size: calc(5.5 * var(--u)); }
+  .wcard__art { left: calc(3 * var(--u)); width: calc(72 * var(--u)); transform: none; }
+}
+@media (max-width: 767px) {
+  .work { --u: 4.145vw; padding-top: calc(5 * var(--u)); }
+  .work__title { font-size: calc(2.5 * var(--u)); }
+  .wcard__top { padding: max(calc(6.5 * var(--u)), calc(var(--nav-h) + 2.4 * var(--u))) var(--gutter) calc(1 * var(--u)); align-items: flex-end; }
+  .wcard__title h3 { font-size: calc(2.25 * var(--u)); }
+  .wcard__tag { margin-top: calc(-2 * var(--u)); font-size: calc(1 * var(--u)); }
+  .wcard__num { flex: 0 auto; font-size: calc(2.25 * var(--u)); }
+  .wcard__cell, .wcard__right { padding: calc(1 * var(--u)); }
+  .wcard__right { grid-area: 1 / 2; min-height: calc(5.25 * var(--u)); }
+  /* the reference keeps its three short lines in the left half; these paragraphs are longer and take the full measure */
+  .wcard__copy { grid-area: 2 / 1 / auto / -1; padding-right: 0; padding-bottom: calc(1 * var(--u)); font-size: calc(1 * var(--u)); line-height: 1.22; }
+  .wcard__copy p:first-child { text-indent: calc(1.5 * var(--u)); }
+  .wcard__bottom::after { height: calc(7.5 * var(--u)); }
+  .wcard__art { top: calc(2 * var(--u)); left: var(--gutter); width: calc(46 * var(--u)); }
+  /* a phone has no right half to give: the picture takes the foot of the card, full width, rising out of the ground */
+  .wcard__bg {
+    inset: auto 0 0 0; height: 46%; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%);
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-position: 0 0; mask-position: 0 0;
+  }
+  .wcard__bg { --at: 62%; }
+  .wcard__bg::after { content: none; }
+}
+
+/* ───────────── manifesto strip ───────────── */
+.manifesto { padding-block: clamp(110px, 20vh, 220px) clamp(64px, 11vh, 120px); }
+.manifesto__title { font-size: clamp(40px, 6.4vw, 98px); max-width: 9.5em; margin-top: clamp(22px, 4vh, 40px); }
+.manifesto__cols { margin-top: clamp(56px, 11vh, 120px); display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 3.4vw, 56px); }
+.manifesto__cols li { padding-top: 20px; border-top: 1px solid var(--rule); }
+.manifesto__cols .mono { display: block; margin-bottom: clamp(18px, 3.4vh, 36px); color: var(--accent); }
+.manifesto__cols h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(23px, 2vw, 30px); line-height: 1.12; letter-spacing: -0.02em; }
+.manifesto__cols p { margin-top: 14px; color: var(--fg-2); }
+.manifesto__end { margin-top: clamp(64px, 12vh, 132px); max-width: 24em; margin-left: auto; }
+.manifesto__end em { font-style: italic; color: var(--accent); }
+@media (max-width: 860px) { .manifesto__cols { grid-template-columns: 1fr; } .manifesto__end { margin-left: 0; } }
+
+/* ───────────── the halo (Corridor): manifesto → the day sky of the turning sentences ─────────────
+   What is left of the closing scene, with no copy of its own. Two things happen together so nothing reads as an edge:
+   the dark ground itself lifts towards the sky colour (from the foot of the stage first; its top only once it is
+   pinned, so it always meets the page above in carbon), and the sky rises through it as a very soft dome whose
+   feather is half its radius. The turning sentences ride in over the last screen of it (see .cyl). */
+.halo { position: relative; height: 134vh; }
+.halo__stage {
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  background: var(--carbon) linear-gradient(180deg,
+    color-mix(in oklab, var(--carbon), var(--ivory) calc(var(--lift-top, 0) * 100%)) 0%,
+    color-mix(in oklab, var(--carbon), var(--ivory) calc(var(--lift, 0) * 62%)) 55%,
+    color-mix(in oklab, var(--carbon), var(--ivory) calc(var(--lift, 0) * 100%)) 100%);
+}
+.halo__world {
+  position: absolute; inset: 0; background: var(--ivory);
+  --cy: calc(290vh - var(--dome, 0) * 240vh);
+  --halo: radial-gradient(ellipse 170vw 190vh at 50% var(--cy), #000 50%, rgba(0, 0, 0, 0.9) 58%, rgba(0, 0, 0, 0.72) 66%, rgba(0, 0, 0, 0.5) 74%, rgba(0, 0, 0, 0.28) 82%, rgba(0, 0, 0, 0.11) 90%, rgba(0, 0, 0, 0.03) 96%, transparent 100%);
+  /* until the stage is pinned its top edge is still on screen: the sky is held back from it there, like the ground */
+  --brim: linear-gradient(180deg, rgb(0 0 0 / var(--lift-top, 0)) 0%, #000 46%);
+  -webkit-mask-image: var(--halo), var(--brim); mask-image: var(--halo), var(--brim);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+/* the guilloché thins out towards the bottom, so the sky hands over to the flat ground of the next section */
+.halo__sky { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(#000 52%, transparent 94%); mask-image: linear-gradient(#000 52%, transparent 94%); }
+.halo__veil { position: absolute; inset: 0; background: radial-gradient(70% 46% at 50% 38%, rgba(249, 230, 207, 0.92) 0%, rgba(249, 230, 207, 0.7) 50%, rgba(249, 230, 207, 0) 100%); }
+
+/* ───────────── footer (Caravan composition): rows on dashed guides, then an engraved plate whose sky is the page ───────────── */
+.foot {
+  position: relative; overflow-x: clip; background: var(--prussian); color: var(--on-dark-head); /* clip, not hidden: the ground runs up out of the box */
+  --run: 100vh; /* how far the guilloché climbs over the section above */
+  --guide: rgba(249, 230, 207, 0.24); --mute: rgba(243, 233, 215, 0.56);
+  --pad: clamp(14px, 2.5vw, 38px);
+  --sw: clamp(860px, 100vw, 2600px); /* width of the plate; it keeps the image's own ratio so the sky mask stays in register */
+  --land: calc(var(--sw) * 0.188); /* horizon → bottom edge of the plate */
+  padding-top: clamp(26px, 3.6vw, 54px);
+}
+/* dusk: copper light rising from the horizon of the plate and dying out a little way up the footer.
+   The stops walk Prussian → plum → rose → copper so the blend never turns grey. It shows wherever the plate is transparent. */
+.foot::before {
+  content: ''; position: absolute; inset: auto 0 0 0; z-index: 0; pointer-events: none;
+  --rise: calc(var(--sw) * 0.25);
+  height: calc(var(--land) + var(--rise));
+  background:
+    radial-gradient(ellipse 46% calc(var(--rise) * 0.62) at 50% calc(100% - var(--land)), rgba(255, 204, 162, 0.5) 0%, rgba(255, 204, 162, 0) 100%),
+    linear-gradient(to top,
+      rgba(9, 50, 82, 0) 0, rgba(9, 50, 82, 0) calc(var(--land) * 0.3), #c57848 calc(var(--land) * 0.9), #e2a070 var(--land),
+      #c57848 calc(var(--land) + var(--rise) * 0.09),
+      rgba(160, 86, 84, 0.86) calc(var(--land) + var(--rise) * 0.24),
+      rgba(104, 68, 104, 0.62) calc(var(--land) + var(--rise) * 0.42),
+      rgba(52, 58, 98, 0.34) calc(var(--land) + var(--rise) * 0.64),
+      rgba(9, 50, 82, 0) 100%);
+}
+/* guilloché over the whole ground, printed light-on-black and screened onto the Prussian. One canvas from a screen above
+   the footer down to its foot: it rises out of the night of the cylinder and reaches full strength inside the footer,
+   so the two sections share a single, unbroken pattern and no seam. */
+.foot__ground {
+  position: absolute; inset: calc(-1 * var(--run)) 0 0 0; z-index: 0; pointer-events: none; mix-blend-mode: screen;
+  --fade: linear-gradient(transparent 0, rgba(0, 0, 0, 0.06) calc(var(--run) * 0.3), rgba(0, 0, 0, 0.24) calc(var(--run) * 0.6),
+    rgba(0, 0, 0, 0.55) calc(var(--run) * 0.85), rgba(0, 0, 0, 0.78) var(--run), #000 calc(var(--run) + 220px));
+  -webkit-mask-image: var(--fade); mask-image: var(--fade);
+}
+.foot__ground .engrave { position: absolute; inset: 0; width: 100%; height: 100%; }
+.foot a { transition: color 0.25s, background-color 0.25s, opacity 0.25s; }
+.foot__frame { position: relative; z-index: 2; width: calc(100% - 2 * var(--gutter)); margin-inline: auto; }
+.foot__row { position: relative; padding: clamp(18px, 1.9vw, 27px) var(--pad); }
+.foot__row + .foot__row::before, .foot__ask::after {
+  content: ''; position: absolute; top: 0; left: 50%; width: 100vw; height: 1px; transform: translateX(-50%); pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--guide) 0 3px, transparent 3px 7px);
+}
+/* row 1 — mark · two-line statement · calls to action */
+.foot__lead { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px clamp(16px, 3vw, 44px); padding-block: clamp(30px, 4.4vw, 64px); }
+.foot__mark {
+  display: block; width: clamp(60px, 6.2vw, 92px); aspect-ratio: 86 / 73;
+  background: linear-gradient(180deg, var(--on-dark-head) 18%, rgba(243, 233, 215, 0.22) 100%);
+  -webkit-mask: url('../assets/svg/cerberus-mark.svg') center / contain no-repeat; mask: url('../assets/svg/cerberus-mark.svg') center / contain no-repeat;
+}
+.foot__title { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3.1vw, 54px); line-height: 1.1; letter-spacing: 0; text-transform: uppercase; text-wrap: balance; } /* capitals: tracking opened up from the lowercase setting */
+.foot__title span + span { color: var(--mute); }
+@media (min-width: 1200px) { .foot__title { white-space: nowrap; } } /* one line wherever the row can hold it */
+.foot__cta { display: flex; flex-wrap: wrap; gap: 12px; }
+/* row 2 — four columns */
+.foot__cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 24px; padding-block: clamp(28px, 3.2vw, 46px) clamp(34px, 4vw, 58px); }
+.foot__side { display: contents; }
+.foot__h { font-size: 14px; color: var(--mute); margin-bottom: 9px; }
+.foot__cols a { display: block; width: fit-content; padding: 7px 0; font-size: 15px; line-height: 1.1; }
+.foot__cols a:hover, .foot__social a:hover { color: var(--copper-light); }
+/* row 3 — social marks · descriptor */
+.foot__ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.foot__ask::after { top: auto; bottom: 0; } /* a last dashed rule closes the rows, over the plate */
+.foot__tag { font-family: var(--serif); font-weight: 400; font-size: clamp(18px, 1.4vw, 22px); line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
+.foot__social { display: flex; gap: 18px; }
+.foot__social a { display: block; width: 22px; height: 22px; }
+.foot__social svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+/* the plate: banknote engraving of the gate, in three planes — the sky (its own alpha fades it into the footer
+   ground), the cliffs and the sea, and in front the ring on its terrace. They travel at different speeds as the
+   footer arrives (see `drift`) and land in register when the page ends. */
+.foot__scene {
+  position: relative; z-index: 1; left: 50%; width: var(--sw); aspect-ratio: 2720 / 1530; transform: translateX(-50%); pointer-events: none;
+  margin-top: calc(-1 * var(--sw) * 0.045); /* small screens: the rows end just above the top of the ring (0.084 down the plate) */
+}
+/* The plate is one frame, 2720 × 1530 units across the full width: the cliffs and the ring were drawn on it; the sky,
+   with its ships (an older, 2336-wide image), keeps the full width with its horizon row on row 1025.
+   The planes move inside a box that reaches 0.27 plate widths above the plate (room for the sky, which starts above it
+   and sits higher still while the footer arrives) and stops at its foot, so a plane coming up from below never
+   lengthens the page. */
+.foot__planes { position: absolute; inset: calc(var(--sw) * -0.27) 0 0 0; overflow: hidden; --u: calc(var(--sw) / 2720); /* one image unit */ }
+.foot__layer { position: absolute; left: 0; width: 100%; will-change: transform;
+  -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; }
+/* the sky image runs 241 rows past the horizon (mirrored), hidden behind the scene once assembled */
+.foot__sky { top: calc(var(--sw) * 0.27 - var(--u) * 348); aspect-ratio: 2336 / 1420; --m: url('../assets/img/gate-sky-alpha.png?v=10');
+  opacity: 0.55; /* the sky at 55%: the ground and the copper dusk show through it; the planes in front stay solid */ }
+/* the cliffs, cropped to what they hold, rows 568 → 1530; their sphere is cut out (the ring plane carries its own) */
+.foot__mid { top: calc(var(--sw) * 0.27 + var(--u) * 568); aspect-ratio: 2720 / 962; --m: url('../assets/img/gate-mid-alpha.png?v=6'); }
+/* the ring, its sphere and the terrace. The image is prepared at 84% of its drawn size, standing on the foot of the frame,
+   so the ring reads smaller; everything outside the ring is spread back out sideways so the stairs still reach both
+   ends of the plate. Cropped to rows 396 → 1530. */
+.foot__fore { top: calc(var(--sw) * 0.27 + var(--u) * 396); aspect-ratio: 2720 / 1134; --m: url('../assets/img/gate-fore-alpha.png?v=7'); }
+.foot__layer .engrave { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* wide screens: the ring stands in the middle of the rows and the content parts either side of it.
+   Plate landmarks, as fractions of its width, measured down from its top: ring 0.334 → 0.666, top of the ring 0.161,
+   lighthouse tips 0.224, horizon 0.374, bottom 0.5625. */
+@media (min-width: 901px) {
+  .foot {
+    --side: calc((100vw - var(--sw)) / 2 + var(--sw) * 0.33 - var(--gutter) - var(--pad) - 30px); /* free width on each side of the ring */
+  }
+  /* the plate keeps the place it had when two rows closed the footer (overlap 0.29 plate widths, less the height
+     of the row that went): the ring tops out just under the social row, and the sky fades up behind the rest */
+  .foot__scene { margin-top: calc(-1 * var(--sw) * 0.29 + 73px + 2 * clamp(18px, 1.9vw, 27px)); }
+  .foot__cols { grid-template-columns: var(--side) 1fr var(--side); gap: 0; align-content: start; padding-bottom: clamp(26px, 2.8vw, 40px); }
+  .foot__side { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 16px; align-content: start; }
+  .foot__side--r { grid-column: 3; }
+  .foot__cols a { font-size: 14px; }
+  .foot__ask > * { max-width: var(--side); }
+}
+@media (min-width: 901px) and (max-width: 1299px) { .foot__side { grid-template-columns: 1fr; } }
+/* beyond the plate's widest size it fades out at both ends instead of stopping dead */
+@media (min-width: 2601px) {
+  .foot__layer {
+    -webkit-mask: var(--m) center / 100% 100% no-repeat, linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask: var(--m) center / 100% 100% no-repeat, linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+}
+@media (max-width: 900px) {
+  .foot__lead { grid-template-columns: auto 1fr; }
+  .foot__cta { grid-column: 1 / -1; }
+  .foot__cols { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .foot__lead { grid-template-columns: 1fr; }
+  .cta--l { --sq: 36px; font-size: 16px; }
+}
+
+/* ───────────── the case: sentences on a cylinder that turns under the scroll, one in front at a time,
+   with a gauge on each side. Geometry set in JS; the front sentence sits at z = 0 so it stays sharp. ───────────── */
+/* the section starts one screen early, over the halo: its ground only begins a screen down, so the first sentence rides
+   in over the rising dome and is in place the moment the dome is full — no empty sky between the two */
+.cyl {
+  --lap: 100vh; position: relative; margin-top: calc(-1 * var(--lap)); height: calc(100vh + 12 * 34vh); color: var(--sky-text, var(--prussian));
+  background: linear-gradient(var(--sky-paper, var(--ivory)), var(--sky-paper, var(--ivory))) 0 var(--lap) / 100% calc(100% - var(--lap)) no-repeat;
+}
+/* the ground is on the section (day → dusk → night, set in JS); the stage only fades the sentences out towards its edges */
+.cyl__stage {
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; perspective: var(--persp, 1100px);
+  -webkit-mask-image: linear-gradient(transparent calc(var(--nav-h) * 0.7), #000 calc(var(--nav-h) + 10vh), #000 90%, transparent);
+  mask-image: linear-gradient(transparent calc(var(--nav-h) * 0.7), #000 calc(var(--nav-h) + 10vh), #000 90%, transparent);
+  opacity: calc(1 - var(--leave, 0)); /* the last sentence is gone before the stage carries it under the nav */
+}
+.cyl__list { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.cyl__list li {
+  position: absolute; top: 50%; left: 50%; width: min(100vw - 2 * var(--gutter) - 56px, 21.5em); transform: translate(-50%, -50%);
+  font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2.95vw, 44px); line-height: 1.12; letter-spacing: -0.024em;
+  text-align: center; text-wrap: balance; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  opacity: 0.07; transition: opacity 0.15s ease-in-out;
+}
+.cyl__list li.is-on { opacity: 1; }
+.cyl__ticks { position: absolute; top: 50%; left: var(--gutter); width: 0; height: var(--gauge, 40vh); transform: translateY(-50%); pointer-events: none; }
+.cyl__ticks--r { left: auto; right: var(--gutter); }
+.cyl__ticks i { position: absolute; left: 0; width: 12px; height: 1px; background: currentColor; opacity: 0.2; transform: translate(-50%, -50%); transition: width 0.15s, opacity 0.15s; }
+.cyl__ticks i.is-m { width: 14px; opacity: 0.45; }
+.cyl__ticks i.is-l { width: 16px; opacity: 0.55; }
+.cyl__ticks i.is-xl { width: 20px; opacity: 0.65; }
+.cyl__ticks i.is-xxl { width: 24px; opacity: 0.75; }
+
+/* ───────────── reduced motion: unpin, show final states ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  body, .mono, .accent, .nav { transition: none; }
+  .hero { height: auto; } .hero__stage { position: relative; } .dome { display: none; }
+  .hero__plate { transform: none; } .hero__copy { transform: none; opacity: 1; }
+  .amb { height: auto; padding-block: 16vh; } .amb__stage { position: relative; height: auto; display: block; }
+  .amb__window { height: auto; }
+  .amb__list { transform: none; } .amb__list li, .amb__list li.is-past, .amb__list li.is-next { opacity: 1; white-space: normal; }
+  .amb__paras { min-height: 0; display: grid; gap: 22px; } .amb__paras p { position: static; opacity: 1; transform: none; }
+  .amb__ticks, .amb__count { display: none; }
+  .flash .fw { opacity: 1; animation: none; }
+  .cyl { --lap: 0px; height: auto; padding-block: 16vh; } .cyl__stage { position: relative; height: auto; overflow: visible; perspective: none; -webkit-mask-image: none; mask-image: none; }
+  .cyl__list { position: static; display: grid; gap: 1.15em; }
+  .cyl__list li { position: static; transform: none; opacity: 1; margin-inline: auto; font-size: clamp(20px, 2vw, 28px); line-height: 1.2; }
+  .cyl__ticks { display: none; }
+  .halo { display: none; }
+  .mico, .mico i, .mico__mark, .mlink, .menu__social, .menu__mark, .page.is-held, .nav .logo, .nav__contact { transition: none; }
+}
+</style>
+</head>
+<body data-tone="chalk">
+<a class="skip" href="#essay">Skip to content</a>
+<header class="nav" data-mode="over">
+  <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+    <span class="mico" aria-hidden="true"><span class="mico__mark"></span><i></i><i></i></span>
+  </button>
+  <a class="logo" href="#top" aria-label="Unchallenged — home"><span class="logo__word">Unchallenged</span></a>
+  <a class="nav__contact link-arrow" href="#contact">Contact</a>
+</header>
+
+<nav class="menu" id="menu" aria-label="Main" inert>
+  <div class="menu__cols">
+    <div class="menu__col menu__col--mark" aria-hidden="true"><span class="menu__mark"></span></div>
+    <ul class="menu__col">
+      <li class="menu__item"><a class="mlink" href="#essay" style="--rise:8em"><span class="mlink__sq" aria-hidden="true">→</span><span class="mlink__label">Why Unchallenged?</span></a></li>
+      <li class="menu__item"><a class="mlink" href="#ambitions" style="--rise:11em"><span class="mlink__sq" aria-hidden="true">→</span><span class="mlink__label">Three ambitions</span></a></li>
+      <li class="menu__item"><a class="mlink" href="#lab" style="--rise:14em"><span class="mlink__sq" aria-hidden="true">→</span><span class="mlink__label">The lab</span></a></li>
+    </ul>
+    <ul class="menu__col">
+      <li class="menu__item"><a class="mlink" href="#work" style="--rise:10em"><span class="mlink__sq" aria-hidden="true">→</span><span class="mlink__label">Our work</span></a></li>
+      <li class="menu__item"><a class="mlink" href="#manifesto" style="--rise:13em"><span class="mlink__sq" aria-hidden="true">→</span><span class="mlink__label">Manifesto</span></a></li>
+      <li class="menu__item"><a class="mlink" href="#contact" style="--rise:16em"><span class="mlink__sq" aria-hidden="true">→</span><span class="mlink__label">Contact</span></a></li>
+    </ul>
+    <ul class="menu__col">
+      <li class="menu__item"><a class="mlink" href="mailto:hello@unchallenged.example" style="--rise:12em"><span class="mlink__sq" aria-hidden="true">→</span><span class="mlink__label">Apply Now</span></a></li>
+      <li class="menu__item">
+        <div class="menu__social" style="--rise:15em">
+          <a href="#contact" aria-label="Unchallenged on X (placeholder)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3Zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43Z"/></svg></a>
+          <a href="#contact" aria-label="Unchallenged on LinkedIn (placeholder)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 2H3.55C2.7 2 2 2.7 2 3.55v16.9C2 21.3 2.7 22 3.55 22h16.9c.85 0 1.55-.7 1.55-1.55V3.55C22 2.7 21.3 2 20.45 2ZM8.1 18.9H5.2V9.6h2.9v9.3ZM6.65 8.35a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4ZM18.9 18.9H16v-4.5c0-1.1 0-2.5-1.5-2.5s-1.75 1.2-1.75 2.4v4.6h-2.9V9.6h2.8v1.3h.04c.4-.75 1.35-1.5 2.76-1.5 2.95 0 3.5 1.95 3.5 4.45v5.05Z"/></svg></a>
+          <a href="#contact" aria-label="Unchallenged on GitHub (placeholder)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+          <a href="#contact" aria-label="Unchallenged on Signal (placeholder)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0q-.934 0-1.83.139l.17 1.111a11 11 0 0 1 3.32 0l.172-1.111A12 12 0 0 0 12 0M9.152.34A12 12 0 0 0 5.77 1.742l.584.961a10.8 10.8 0 0 1 3.066-1.27zm5.696 0-.268 1.094a10.8 10.8 0 0 1 3.066 1.27l.584-.962A12 12 0 0 0 14.848.34M12 2.25a9.75 9.75 0 0 0-8.539 14.459c.074.134.1.292.064.441l-1.013 4.338 4.338-1.013a.62.62 0 0 1 .441.064A9.7 9.7 0 0 0 12 21.75c5.385 0 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25m-7.092.068a12 12 0 0 0-2.59 2.59l.909.664a11 11 0 0 1 2.345-2.345zm14.184 0-.664.909a11 11 0 0 1 2.345 2.345l.909-.664a12 12 0 0 0-2.59-2.59M1.742 5.77A12 12 0 0 0 .34 9.152l1.094.268a10.8 10.8 0 0 1 1.269-3.066zm20.516 0-.961.584a10.8 10.8 0 0 1 1.27 3.066l1.093-.268a12 12 0 0 0-1.402-3.383M.138 10.168A12 12 0 0 0 0 12q0 .934.139 1.83l1.111-.17A11 11 0 0 1 1.125 12q0-.848.125-1.66zm23.723.002-1.111.17q.125.812.125 1.66c0 .848-.042 1.12-.125 1.66l1.111.172a12.1 12.1 0 0 0 0-3.662M1.434 14.58l-1.094.268a12 12 0 0 0 .96 2.591l-.265 1.14 1.096.255.36-1.539-.188-.365a10.8 10.8 0 0 1-.87-2.35m21.133 0a10.8 10.8 0 0 1-1.27 3.067l.962.584a12 12 0 0 0 1.402-3.383zm-1.793 3.848a11 11 0 0 1-2.345 2.345l.664.909a12 12 0 0 0 2.59-2.59zm-19.959 1.1L.357 21.48a1.8 1.8 0 0 0 2.162 2.161l1.954-.455-.256-1.095-1.953.455a.675.675 0 0 1-.81-.81l.454-1.954zm16.832 1.769a10.8 10.8 0 0 1-3.066 1.27l.268 1.093a12 12 0 0 0 3.382-1.402zm-10.94.213-1.54.36.256 1.095 1.139-.266c.814.415 1.683.74 2.591.961l.268-1.094a10.8 10.8 0 0 1-2.35-.869zm3.634 1.24-.172 1.111a12.1 12.1 0 0 0 3.662 0l-.17-1.111q-.812.125-1.66.125a11 11 0 0 1-1.66-.125"/></svg></a>
+        </div>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page" id="page">
+<div class="glow" aria-hidden="true"></div>
+
+<main id="top">
+
+  <!-- 1 · Hero -->
+  <section class="hero" data-pin data-tone="chalk" aria-labelledby="hero-title">
+    <div class="hero__stage">
+      <div class="hero__plate"><canvas class="engrave" data-engrave="aegean-measure" data-dpr="1.5" aria-hidden="true"></canvas></div>
+      <div class="hero__shade"></div>
+      <div class="hero__copy">
+        <p class="mono hero__kicker">On our name</p>
+        <h1 class="display" id="hero-title">We chose a name we may spend our entire lives trying to earn.</h1>
+        <p class="lead hero__sub">Unchallenged is a frontier security research lab on a mission to give defenders a lasting advantage as AI capabilities accelerate.</p>
+        <div class="hero__cta">
+          <a class="cta" href="#essay"><span class="cta__in"><span class="cta__sq cta__sq--in" aria-hidden="true">↓</span><span class="cta__label">Read why</span><span class="cta__sq" aria-hidden="true">↓</span></span></a>
+          <a class="textlink" href="#lab">Explore the lab</a>
+        </div>
+      </div>
+      <p class="mono mono--s hero__scroll" aria-hidden="true">Scroll</p>
+      <div class="dome" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 2 · The essay, first movement (chalk) -->
+  <section class="movement movement--first" id="essay" data-tone="chalk" aria-label="Why Unchallenged?">
+    <div class="wrap">
+      <p class="mono" data-reveal>Why Unchallenged?</p>
+      <p class="essay" data-reveal>Unchallenged might sound like hubris. Particularly in cybersecurity, a field with a remarkable capacity for humbling those who grow too confident.</p>
+      <p class="essay essay--key fill" data-fill="0.2,0.52">The strongest defenses are built by those who prepare for a breach. The most secure systems are built by those who never assume they are secure.</p>
+    </div>
+  </section>
+
+  <!-- 3 · Second movement (carbon) -->
+  <section class="movement" data-tone="carbon" aria-label="The paradox of the name">
+    <div class="wrap">
+      <p class="mono" data-reveal>The paradox</p>
+      <p class="essay" data-reveal>There is something inherently paradoxical about choosing a name that suggests we have reached the pinnacle of our field, knowing that the pinnacle itself is forever moving.</p>
+      <p class="essay essay--quiet" data-reveal>Perhaps that is what drew us to it. The idea of committing ourselves to an ambition that will always demand more of us, regardless of how much we accomplish.</p>
+      <div class="ornament" aria-hidden="true" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- 4 · Three ambitions (glow) -->
+  <section class="amb" id="ambitions" data-pin data-tone="glow" aria-labelledby="amb-title">
+    <div class="amb__stage">
+      <div class="wrap amb__grid">
+        <div class="amb__label">
+          <h2 class="mono" id="amb-title">Three ambitions</h2>
+          <span class="mono amb__count" aria-hidden="true">01 / 03</span>
+          <span class="amb__ticks" aria-hidden="true"><i class="is-on"></i><i></i><i></i></span>
+        </div>
+        <div>
+          <div class="amb__big">
+            <p class="amb__fixed">It is</p>
+            <div class="amb__window">
+              <ul class="amb__list">
+                <li class="is-on">a personal ambition.</li>
+                <li class="is-next">a collective ambition.</li>
+                <li>our ambition as a company.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="amb__paras lead">
+            <p class="is-on"><span class="mono">Personal</span>To push beyond our perceived limits, confront the gaps in our knowledge and continually grow into people capable of more.</p>
+            <p><span class="mono">Collective</span>To bring together extraordinary people who inspire each other to go further, question their own convictions and hold one another to standards they could never reach alone.</p>
+            <p><span class="mono">As a company</span>To build the world’s leading AI security research lab and dedicate that excellence to giving defenders a lasting advantage in cyberspace.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · The lab: a squared sheet with windows cut in it (after planhat.com/frontier and V3's graph paper). Under it,
+       travelling with it: the lab's plate once, behind the title and the problem; then the footer's scene, in its three planes -->
+  <section class="lab" id="lab" data-tone="chalk" aria-labelledby="lab-title">
+    <div class="lab__plate" aria-hidden="true">
+      <div class="lab__pic"><canvas class="engrave" data-engrave="lab-gate" data-dpr="1.5" data-pitch="0.8" data-params='{"paper":"#FBF4E9"}'></canvas></div>
+      <div class="lab__scene"><div class="lab__frame">
+        <div class="foot__layer foot__sky"><canvas class="engrave" data-engrave="gate-sky" data-dpr="1" data-pitch="0.6" data-params='{"spacing":3.7,"lineWeight":84,"angle":4,"guilloche":96,"flow":68,"detail":0.94,"crosshatch":48,"patternScale":62,"patternExtent":61,"curvature":98,"exposure":-0.18,"contrast":1.08,"gamma":0.92,"minSaturation":15,"placement":"all","guillocheAngle":90}' data-motion='{"speed":3.6,"undulation":2.6,"drift":0.055,"sway":0.7,"guillocheTravel":0.5,"breath":1}'></canvas></div>
+        <div class="foot__layer foot__mid"><canvas class="engrave" data-engrave="gate-mid" data-dpr="1.25" data-pitch="0.6" data-params='{"spacing":3.7,"lineWeight":84,"angle":4,"guilloche":96,"flow":68,"detail":0.94,"crosshatch":48,"patternScale":62,"patternExtent":61,"curvature":98,"exposure":-0.18,"contrast":1.08,"gamma":0.92,"minSaturation":15,"placement":"all","guillocheAngle":90}' data-motion='{"speed":3.6,"undulation":2.6,"drift":0.055,"sway":0.7,"guillocheTravel":0.5,"breath":1}'></canvas></div>
+        <div class="foot__layer foot__fore"><canvas class="engrave" data-engrave="gate-fore" data-dpr="1.5" data-pitch="0.6" data-params='{"spacing":3.7,"lineWeight":84,"angle":4,"guilloche":96,"flow":68,"detail":0.94,"crosshatch":48,"patternScale":62,"patternExtent":61,"curvature":98,"exposure":-0.18,"contrast":1.08,"gamma":0.92,"minSaturation":15,"placement":"all","guillocheAngle":90}' data-motion='{"speed":3.6,"undulation":2.6,"drift":0.055,"sway":0.7,"guillocheTravel":0.5,"breath":1}'></canvas></div>
+      </div></div>
+    </div>
+    <div class="lab__sheet">
+      <div class="lab__paper" aria-hidden="true"></div>
+      <div class="lab__bands">
+      <div class="lab__band" style="--rows: 8; --rows-m: 6">
+        <i class="lwin only-d" style="--d: 1 / 8 / 2 / 21"></i>
+        <i class="lwin only-d" style="--d: 2 / 5 / 6 / 21"></i>
+        <i class="lwin only-d" style="--d: 4 / 4 / 5 / 5"></i>
+        <i class="lwin only-d" style="--d: 6 / 5 / 7 / 9"></i>
+        <i class="lwin only-d" style="--d: 7 / 19 / 8 / 20"></i>
+        <i class="lwin only-d" style="--d: 8 / 1 / 9 / 8"></i>
+        <i class="lwin only-m" style="--m: 1 / 4 / 3 / 9"></i>
+        <i class="lwin only-m" style="--m: 2 / 2 / 5 / 9"></i>
+        <i class="lwin only-m" style="--m: 4 / 1 / 6 / 5"></i>
+        <p class="ltab" style="--d: 1 / 2 / 2 / 4; --m: 1 / 2 / 2 / 4" data-reveal>The lab</p>
+        <h2 class="lab__title lines" id="lab-title"><span class="lbar" style="--d: 2 / 2 / 4 / 15; --m: 5 / 1 / 6 / 8" data-reveal>Cyber superiority</span> <span class="lbar" style="--d: 4 / 7 / 6 / 19; --m: 6 / 3 / 7 / 9; --j: 1" data-reveal>in the age of AI</span></h2>
+        <p class="lfig only-d" style="--d: 7 / 5 / 8 / 7" aria-hidden="true">Fig. 01</p>
+        <i class="lmark only-d" style="--d: 6 / 9 / 7 / 10" data-reveal></i>
+        <p class="ltext ltext--def" style="--d: 6 / 10 / 8 / 19; --m: 7 / 2 / 8 / 8" data-reveal><span class="black">Unchallenged</span> is a frontier AI security lab dedicated to understanding emerging cyber capabilities and <span class="black">giving defenders a lasting advantage.</span></p>
+      </div>
+      <div class="lab__band" style="--rows: 5; --rows-m: 5">
+        <i class="lwin only-d" style="--d: 1 / 1 / 3 / 8"></i>
+        <i class="lwin only-d" style="--d: 3 / 1 / 6 / 10"></i>
+        <i class="lwin only-d" style="--d: 3 / 19 / 4 / 20"></i>
+        <i class="lwin only-m" style="--m: 1 / 1 / 3 / 6"></i>
+        <i class="lwin only-m" style="--m: 2 / 1 / 4 / 8"></i>
+        <i class="lwin only-m" style="--m: 1 / 8 / 2 / 9"></i>
+        <p class="lfig only-d" style="--d: 5 / 10 / 6 / 12" aria-hidden="true">Fig. 02</p>
+        <p class="ltab" style="--d: 1 / 11 / 2 / 14; --m: 3 / 2 / 4 / 5" data-reveal>01 — The problem</p>
+        <h3 class="lab__say lines lines--run" style="--m: 4 / 2 / 6 / 8"><span class="lbar" style="--d: 2 / 9 / 3 / 19" data-reveal>Today’s benchmarks tell us too little</span> <span class="lbar" style="--d: 3 / 11 / 4 / 18; --j: 1" data-reveal>about tomorrow’s threats.</span></h3>
+        <p class="ltext" style="--d: 4 / 12 / 6 / 19; --m: 6 / 2 / 7 / 8" data-reveal>Performance on isolated challenges provides limited insight into how AI agents will perform across complex, defended enterprise networks. Understanding real-world capabilities requires environments that reproduce real-world conditions.</p>
+      </div>
+      <div class="lab__band" style="--rows: 5; --rows-m: 5">
+        <i class="lwin only-d" style="--d: 1 / 14 / 3 / 21"></i>
+        <i class="lwin only-d" style="--d: 3 / 12 / 6 / 21"></i>
+        <i class="lwin only-d" style="--d: 5 / 2 / 6 / 3"></i>
+        <i class="lwin only-m" style="--m: 1 / 5 / 3 / 9"></i>
+        <i class="lwin only-m" style="--m: 2 / 2 / 4 / 9"></i>
+        <i class="lwin only-m" style="--m: 1 / 1 / 2 / 2"></i>
+        <p class="lfig lfig--end only-d" style="--d: 5 / 10 / 6 / 12" aria-hidden="true">Fig. 03</p>
+        <p class="ltab" style="--d: 1 / 8 / 2 / 11; --m: 3 / 5 / 4 / 8" data-reveal>02 — The approach</p>
+        <h3 class="lab__say lines lines--run" style="--m: 4 / 2 / 6 / 8"><span class="lbar lbar--end" style="--d: 2 / 3 / 3 / 13" data-reveal>Enterprise networks are imperfect</span> <span class="lbar lbar--end" style="--d: 3 / 5 / 4 / 12; --j: 1" data-reveal>by design and by history.</span></h3>
+        <p class="ltext" style="--d: 4 / 3 / 6 / 10; --m: 6 / 2 / 7 / 8" data-reveal>We simulate the infrastructure, people, activity and operational dependencies of modern organizations, including the inconsistencies, uncertainty and noise that make cybersecurity difficult.</p>
+      </div>
+      <div class="lab__band" style="--rows: 6; --rows-m: 7">
+        <i class="lwin only-d" style="--d: 1 / 6 / 2 / 21"></i>
+        <i class="lwin only-d" style="--d: 2 / 1 / 6 / 21"></i>
+        <i class="lwin only-d" style="--d: 6 / 1 / 7 / 16"></i>
+        <i class="lwin only-m" style="--m: 1 / 3 / 2 / 9"></i>
+        <i class="lwin only-m" style="--m: 2 / 1 / 7 / 9"></i>
+        <i class="lwin only-m" style="--m: 7 / 1 / 8 / 7"></i>
+        <p class="lab__end lines lines--run" style="--m: 2 / 2 / 6 / 8"><span class="lbar" style="--d: 2 / 3 / 3 / 15" data-reveal>We build realistic enterprise simulations</span> <span class="lbar" style="--d: 3 / 5 / 4 / 16; --j: 1" data-reveal>to train AI agents that help defenders</span> <span class="lbar" style="--d: 4 / 8 / 5 / 18; --j: 2" data-reveal>contain threats, minimize damage</span> <span class="lbar" style="--d: 5 / 11 / 6 / 19; --j: 3" data-reveal>and keep systems running.</span></p>
+        <p class="lfig lfig--end only-d" style="--d: 6 / 17 / 7 / 19" aria-hidden="true">Fig. 04</p>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Three areas of work (after fourmula.ai's four-steps section) -->
+  <section class="work" id="work" data-tone="chalk" aria-labelledby="work-title">
+    <div class="work__head">
+      <h2 class="work__title" id="work-title" data-flash>Three areas <br>of work</h2>
+      <p class="work__copy">Evaluation, training data <br>and post-training.</p>
+    </div>
+    <div class="work__slides">
+      <div class="wslide">
+        <article class="wcard wcard--1">
+          <div class="wcard__top">
+            <div class="wcard__title">
+              <h3 data-flash>Evaluation</h3>
+              <span class="wcard__tag" aria-hidden="true">(EV)</span>
+              <span class="wcard__num" data-flash aria-hidden="true">01</span>
+            </div>
+            <div class="wcard__info">
+              <div class="wcard__cell"><span class="wcard__chip">Coordinated attackers, organized defense</span></div>
+              <div class="wcard__right"><span class="wcard__chip">Industry-standard tools</span></div>
+              <div class="wcard__copy">
+                <p>We evaluate models under real conditions, with large, coordinated groups of attackers and a well-organized defense using industry-standard tools.</p>
+                <p>We use these complex scenarios to identify where models fail and determine our next research directions to advance the state of the art in cyber defense.</p>
+              </div>
+            </div>
+            <a class="cta" href="#contact"><span class="cta__in"><span class="cta__sq cta__sq--in" aria-hidden="true">→</span><span class="cta__label">Talk to an expert</span><span class="cta__sq" aria-hidden="true">→</span></span></a>
+          </div>
+          <div class="wcard__bottom">
+            <div class="plate wcard__art"><canvas class="engrave" data-engrave="aegean-crossing" aria-hidden="true"></canvas></div>
+          </div>
+        </article>
+      </div>
+      <div class="wslide">
+        <article class="wcard wcard--2 wcard--bg">
+          <div class="wcard__ground" aria-hidden="true"><canvas class="engrave" data-engrave="sky" data-dpr="1.5" data-pitch="0.6" data-params='{"guilloche":88,"patternScale":104,"guillocheAngle":90,"paper":"#000000","ink":"#2D425A","grain":0}'></canvas></div>
+          <div class="wcard__bg" aria-hidden="true"><div class="wcard__plate"><canvas class="engrave" data-engrave="training-hall" data-dpr="1.5" data-pitch="0.6" data-params='{"spacing":3.7,"lineWeight":84,"angle":4,"guilloche":96,"flow":68,"detail":0.94,"crosshatch":48,"patternScale":62,"patternExtent":61,"curvature":98,"exposure":-0.18,"contrast":1.08,"gamma":0.92,"minSaturation":15,"placement":"all","guillocheAngle":90}' data-motion='{"speed":3.6,"undulation":2.6,"drift":0.055,"sway":0.7,"guillocheTravel":0.5,"breath":1}'></canvas><div class="wcard__arch"><div class="wcard__tube"><canvas class="engrave" data-engrave="training-tube" data-dpr="1.5" data-pitch="0.6" data-params='{"spacing":3.7,"lineWeight":84,"angle":4,"guilloche":96,"flow":68,"detail":0.94,"crosshatch":48,"patternScale":62,"patternExtent":61,"curvature":98,"exposure":-0.18,"contrast":1.08,"gamma":0.92,"minSaturation":15,"placement":"all","guillocheAngle":90}' data-motion='{"speed":3.6,"undulation":2.6,"drift":0.055,"sway":0.7,"guillocheTravel":0.5,"breath":1}'></canvas></div></div></div></div>
+          <div class="wcard__top">
+            <div class="wcard__title">
+              <h3 data-flash>Training data</h3>
+              <span class="wcard__tag" aria-hidden="true">(TD)</span>
+              <span class="wcard__num" data-flash aria-hidden="true">02</span>
+            </div>
+            <div class="wcard__info">
+              <div class="wcard__cell"><span class="wcard__chip">Our own research, our own datasets</span></div>
+              <div class="wcard__right"><span class="wcard__chip">No custom deliveries</span></div>
+              <div class="wcard__copy">
+                <p>We partner with world leaders in cybersecurity and have scaled an infrastructure worth a sandbox provider’s to deliver some of the highest-quality training data on the market at scale.</p>
+                <p>We don’t do custom deliveries. Instead, we focus exclusively on our own research to create innovative datasets.</p>
+              </div>
+            </div>
+            <a class="cta" href="#contact"><span class="cta__in"><span class="cta__sq cta__sq--in" aria-hidden="true">→</span><span class="cta__label">Talk to an expert</span><span class="cta__sq" aria-hidden="true">→</span></span></a>
+          </div>
+          <div class="wcard__bottom"></div>
+        </article>
+      </div>
+      <div class="wslide">
+        <article class="wcard wcard--3">
+          <div class="wcard__top">
+            <div class="wcard__title">
+              <h3 data-flash>Post-training</h3>
+              <span class="wcard__tag" aria-hidden="true">(PT)</span>
+              <span class="wcard__num" data-flash aria-hidden="true">03</span>
+            </div>
+            <div class="wcard__info">
+              <div class="wcard__cell"><span class="wcard__chip">Organizations own their intelligence</span></div>
+              <div class="wcard__right"><span class="wcard__chip">No commercial models competing with AI labs</span></div>
+              <div class="wcard__copy">
+                <p>We have just started training our own models, as well as models for some of our customers.</p>
+                <p>We don’t plan to release commercial models that compete with AI labs, but we believe organizations should own their intelligence and have the ability to defend themselves. So we help them do just that.</p>
+              </div>
+            </div>
+            <a class="cta" href="#contact"><span class="cta__in"><span class="cta__sq cta__sq--in" aria-hidden="true">→</span><span class="cta__label">Talk to an expert</span><span class="cta__sq" aria-hidden="true">→</span></span></a>
+          </div>
+          <div class="wcard__bottom">
+            <div class="plate wcard__art"><canvas class="engrave" data-engrave="aegean-watch" aria-hidden="true"></canvas></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · Manifesto strip (carbon) -->
+  <section class="manifesto" id="manifesto" data-tone="carbon" aria-labelledby="man-title">
+    <div class="wrap">
+      <p class="mono">Manifesto</p>
+      <h2 class="display manifesto__title" id="man-title" data-reveal>Attackers are coming for everyone.</h2>
+      <ol class="manifesto__cols">
+        <li data-reveal>
+          <span class="mono">01 — The crowd</span>
+          <h3>Being part of the crowd was an effective strategy for protection.</h3>
+          <p class="body">If you weren’t a particularly valuable target, you were theoretically vulnerable, but practically safe. It’s no longer the case.</p>
+        </li>
+        <li data-reveal style="--d:120">
+          <span class="mono">02 — The shift</span>
+          <h3>Mastery that took elite researchers decades is now accessible to almost anyone.</h3>
+          <p class="body">Without the time spent grinding for the expertise. It grants raw, destructive capabilities to any actor across the globe, and it is rapidly outpacing conventional defenses.</p>
+        </li>
+        <li data-reveal style="--d:240">
+          <span class="mono">03 — The right to self-defense</span>
+          <h3>Every organization must have access to elite threat intelligence to defend itself.</h3>
+          <p class="body">We believe in equipping organizations with defensive capabilities that grant them the absolute right to self-protection.</p>
+        </li>
+      </ol>
+      <p class="h2 manifesto__end" data-reveal>No one knows what will allow us to get through this storm. Each approach holds part of the answer; none can solve the whole problem alone. <em>So we work with AI labs and security teams to make every part of the defense stronger.</em></p>
+    </div>
+  </section>
+
+  <!-- 8 · The halo: the day sky of the next section rises through the dark page as a soft dome -->
+  <div class="halo" data-tone="carbon" aria-hidden="true">
+    <div class="halo__stage">
+      <div class="halo__world">
+        <div class="halo__sky"><canvas class="engrave" data-engrave="sky" data-dpr="1.5" data-params='{"guilloche":88,"patternScale":104}' aria-hidden="true"></canvas></div>
+        <div class="halo__veil"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9 · The case, one sentence at a time: a cylinder of sentences, while day turns to dusk and night -->
+  <section class="cyl" id="case" data-pin data-tone="carbon" aria-label="Why now">
+    <div class="cyl__stage">
+      <div class="cyl__ticks" aria-hidden="true"></div>
+      <ol class="cyl__list">
+        <li class="is-on">In the past, elite security researchers spent decades mastering their craft, developing deep expertise to understand complex systems and find their flaws.</li>
+        <li>Today, this double edged mastery is accessible to almost anyone.</li>
+        <li>It grants raw, destructive capabilities to any actor across the globe.</li>
+        <li>Zero-day vulnerabilities that once fetched millions on the open market can now be discovered for a few hundred dollars.</li>
+        <li>Attackers deploy massive parallelization combined with relentless machine perseverance.</li>
+        <li>This instability is rapidly outpacing conventional defenses.</li>
+        <li>Hostile foreign state and hacker groups are taking full advantage of the shift.</li>
+        <li>Adversarial state actors have already crossed our cyber frontiers without facing real consequences.</li>
+        <li>Incursions we would never permit at our physical borders are now operating unhindered inside our critical networks.</li>
+        <li>We believe in equipping organizations with defensive capabilities that grant them the absolute right to self-protection.</li>
+        <li>Every organization must have access to elite threat intelligence to defend itself.</li>
+        <li>The moment has arrived to reassert our cyber superiority.</li>
+        <li>To stand truly unchallenged.</li>
+      </ol>
+      <div class="cyl__ticks cyl__ticks--r" aria-hidden="true"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 9 · Footer: rows on guides, then the engraved ring — its sky is the footer ground -->
+<footer class="foot" id="contact" data-tone="prussian">
+  <div class="foot__ground" aria-hidden="true"><canvas class="engrave" data-engrave="sky" data-dpr="1.25" data-params='{"guilloche":88,"patternScale":104,"paper":"#000000","ink":"#2D425A","grain":0}'></canvas></div>
+  <div class="foot__frame">
+    <div class="foot__row foot__lead">
+      <a class="foot__mark" href="#top" aria-label="Unchallenged — back to top"></a>
+      <p class="foot__title"><span>Cyber superiority</span> <span>in the age of AI</span></p>
+      <div class="foot__cta">
+        <a class="cta cta--l cta--tint" href="mailto:hello@unchallenged.example"><span class="cta__in"><span class="cta__sq cta__sq--in" aria-hidden="true">→</span><span class="cta__label">Apply Now</span><span class="cta__sq" aria-hidden="true">→</span></span></a>
+      </div>
+    </div>
+    <nav class="foot__row foot__cols" aria-label="Footer">
+      <div class="foot__side">
+      <div>
+        <p class="foot__h">The lab</p>
+        <a href="#essay">Why Unchallenged?</a>
+        <a href="#ambitions">Three ambitions</a>
+        <a href="#lab">The lab</a>
+        <a href="#manifesto">Manifesto</a>
+      </div>
+      <div>
+        <p class="foot__h">Our work</p>
+        <a href="#work">Evaluation</a>
+        <a href="#work">Training data</a>
+        <a href="#work">Post-training</a>
+      </div>
+      </div>
+      <div class="foot__side foot__side--r">
+      <div>
+        <p class="foot__h">What we simulate</p>
+        <a href="#lab">Infrastructure</a>
+        <a href="#lab">People</a>
+        <a href="#lab">Activity</a>
+        <a href="#lab">Operational dependencies</a>
+      </div>
+      <div>
+        <p class="foot__h">Work with us</p>
+        <a href="mailto:hello@unchallenged.example">AI labs</a>
+        <a href="mailto:hello@unchallenged.example">Security teams</a>
+        <a href="mailto:hello@unchallenged.example">Email us</a>
+      </div>
+      </div>
+    </nav>
+    <div class="foot__row foot__ask">
+      <div class="foot__social">
+        <a href="#contact" aria-label="Unchallenged on X (placeholder)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3Zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43Z"/></svg></a>
+        <a href="#contact" aria-label="Unchallenged on LinkedIn (placeholder)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 2H3.55C2.7 2 2 2.7 2 3.55v16.9C2 21.3 2.7 22 3.55 22h16.9c.85 0 1.55-.7 1.55-1.55V3.55C22 2.7 21.3 2 20.45 2ZM8.1 18.9H5.2V9.6h2.9v9.3ZM6.65 8.35a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4ZM18.9 18.9H16v-4.5c0-1.1 0-2.5-1.5-2.5s-1.75 1.2-1.75 2.4v4.6h-2.9V9.6h2.8v1.3h.04c.4-.75 1.35-1.5 2.76-1.5 2.95 0 3.5 1.95 3.5 4.45v5.05Z"/></svg></a>
+        <a href="#contact" aria-label="Unchallenged on GitHub (placeholder)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+        <a href="#contact" aria-label="Unchallenged on Signal (placeholder)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0q-.934 0-1.83.139l.17 1.111a11 11 0 0 1 3.32 0l.172-1.111A12 12 0 0 0 12 0M9.152.34A12 12 0 0 0 5.77 1.742l.584.961a10.8 10.8 0 0 1 3.066-1.27zm5.696 0-.268 1.094a10.8 10.8 0 0 1 3.066 1.27l.584-.962A12 12 0 0 0 14.848.34M12 2.25a9.75 9.75 0 0 0-8.539 14.459c.074.134.1.292.064.441l-1.013 4.338 4.338-1.013a.62.62 0 0 1 .441.064A9.7 9.7 0 0 0 12 21.75c5.385 0 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25m-7.092.068a12 12 0 0 0-2.59 2.59l.909.664a11 11 0 0 1 2.345-2.345zm14.184 0-.664.909a11 11 0 0 1 2.345 2.345l.909-.664a12 12 0 0 0-2.59-2.59M1.742 5.77A12 12 0 0 0 .34 9.152l1.094.268a10.8 10.8 0 0 1 1.269-3.066zm20.516 0-.961.584a10.8 10.8 0 0 1 1.27 3.066l1.093-.268a12 12 0 0 0-1.402-3.383M.138 10.168A12 12 0 0 0 0 12q0 .934.139 1.83l1.111-.17A11 11 0 0 1 1.125 12q0-.848.125-1.66zm23.723.002-1.111.17q.125.812.125 1.66c0 .848-.042 1.12-.125 1.66l1.111.172a12.1 12.1 0 0 0 0-3.662M1.434 14.58l-1.094.268a12 12 0 0 0 .96 2.591l-.265 1.14 1.096.255.36-1.539-.188-.365a10.8 10.8 0 0 1-.87-2.35m21.133 0a10.8 10.8 0 0 1-1.27 3.067l.962.584a12 12 0 0 0 1.402-3.383zm-1.793 3.848a11 11 0 0 1-2.345 2.345l.664.909a12 12 0 0 0 2.59-2.59zm-19.959 1.1L.357 21.48a1.8 1.8 0 0 0 2.162 2.161l1.954-.455-.256-1.095-1.953.455a.675.675 0 0 1-.81-.81l.454-1.954zm16.832 1.769a10.8 10.8 0 0 1-3.066 1.27l.268 1.093a12 12 0 0 0 3.382-1.402zm-10.94.213-1.54.36.256 1.095 1.139-.266c.814.415 1.683.74 2.591.961l.268-1.094a10.8 10.8 0 0 1-2.35-.869zm3.634 1.24-.172 1.111a12.1 12.1 0 0 0 3.662 0l-.17-1.111q-.812.125-1.66.125a11 11 0 0 1-1.66-.125"/></svg></a>
+      </div>
+      <span class="foot__tag">Frontier AI security lab</span>
+    </div>
+  </div>
+  <div class="foot__scene" aria-hidden="true">
+    <div class="foot__planes">
+      <div class="foot__layer foot__sky"><canvas class="engrave" data-engrave="gate-sky" data-dpr="1.25" data-pitch="0.6" data-params='{"spacing":3.7,"lineWeight":84,"angle":4,"guilloche":96,"flow":68,"detail":0.94,"crosshatch":48,"patternScale":62,"patternExtent":61,"curvature":98,"exposure":-0.18,"contrast":1.08,"gamma":0.92,"minSaturation":15,"placement":"all","guillocheAngle":90}' data-motion='{"speed":3.6,"undulation":2.6,"drift":0.055,"sway":0.7,"guillocheTravel":0.5,"breath":1}'></canvas></div>
+      <div class="foot__layer foot__mid"><canvas class="engrave" data-engrave="gate-mid" data-dpr="1.5" data-pitch="0.6" data-params='{"spacing":3.7,"lineWeight":84,"angle":4,"guilloche":96,"flow":68,"detail":0.94,"crosshatch":48,"patternScale":62,"patternExtent":61,"curvature":98,"exposure":-0.18,"contrast":1.08,"gamma":0.92,"minSaturation":15,"placement":"all","guillocheAngle":90}' data-motion='{"speed":3.6,"undulation":2.6,"drift":0.055,"sway":0.7,"guillocheTravel":0.5,"breath":1}'></canvas></div>
+      <div class="foot__layer foot__fore"><canvas class="engrave" data-engrave="gate-fore" data-dpr="2" data-pitch="0.6" data-params='{"spacing":3.7,"lineWeight":84,"angle":4,"guilloche":96,"flow":68,"detail":0.94,"crosshatch":48,"patternScale":62,"patternExtent":61,"curvature":98,"exposure":-0.18,"contrast":1.08,"gamma":0.92,"minSaturation":15,"placement":"all","guillocheAngle":90}' data-motion='{"speed":3.6,"undulation":2.6,"drift":0.055,"sway":0.7,"guillocheTravel":0.5,"breath":1}'></canvas></div>
+    </div>
+  </div>
+</footer>
+<i class="guide" aria-hidden="true"></i><i class="guide guide--r" aria-hidden="true"></i>
+</div>
+
+<script type="module">
+import { boot, onProgress, span, smooth, reduced, engravingOf, mixHex } from '../shared/site.js?v=15'; /* bump with the image versions in site.js: a browser may keep an older copy of the script */
+
+boot({ variant: 'V4' });
+
+const body = document.body;
+const page = document.getElementById('page');
+const menu = document.getElementById('menu');
+const nav = document.querySelector('.nav');
+const hero = document.querySelector('.hero');
+const heroStage = hero.querySelector('.hero__stage');
+const cyl = document.querySelector('.cyl');
+const halo = document.querySelector('.halo'), haloStage = halo.querySelector('.halo__stage');
+const foot = document.querySelector('.foot');
+const stack = document.querySelector('.work__slides');
+const toned = [...document.querySelectorAll('main [data-tone], .foot')];
+let heroDome = 0, heroLight = 0, haloTop = 0, night = 0, menuOpen = false;
+let navReal = 'solid', navFree = false; // the mode the nav would wear without the menu, and whether it may wear it again while the sheet settles
+
+/* page tone (Antimetal): the section that has crossed 55% of the viewport sets the colour */
+function tones() {
+  /* while the page is stepped back its rectangles are not where the scroll says: the nav simply stays on the menu ground */
+  if (page.classList.contains('is-held')) { nav.dataset.mode = navFree ? navReal : 'menu'; return; }
+  const line = innerHeight * 0.55;
+  let tone = 'chalk';
+  for (const el of toned) { const r = el.getBoundingClientRect(); if (r.height && r.top <= line) tone = el.dataset.tone; } // a section that is not laid out (the halo, with motion turned down) has no say
+  if (body.dataset.tone !== tone) body.dataset.tone = tone;
+
+  /* is the nav line already inside the feathered dome of this stage? */
+  const domed = (stage, dome) => reduced ? false : (32 - stage.top) > innerHeight * (1.1 - 1.36 * dome);
+  let mode = 'solid';
+  const h = heroStage.getBoundingClientRect(), o = haloStage.getBoundingClientRect();
+  const w = stack.getBoundingClientRect();
+  if (h.bottom > 40 && !domed(h, heroDome)) mode = heroLight > 0.7 ? 'sky' : 'over'; // dark ink once the hero plate has turned chalk
+  /* a pinned card of the three areas lies under the nav; once the last one scrolls off (or the cards run flat) the bar is solid again */
+  else if (w.top <= 32 && stack.lastElementChild.getBoundingClientRect().top >= -2 && !stack.classList.contains('is-flat')) mode = 'over';
+  else if (foot.getBoundingClientRect().top <= 64) mode = 'solid';
+  else if (cyl.getBoundingClientRect().top <= 32) mode = night > 0.5 ? 'night' : 'sky';
+  else if (!reduced && o.top <= 32) mode = haloTop > 0.55 ? 'sky' : 'over'; // over the halo: light on its dark brim, then ink once the sky is up
+  navReal = mode;
+  if (menuOpen || menu.classList.contains('is-on')) mode = 'menu'; // the menu ground is still behind the nav
+  if (nav.dataset.mode !== mode) nav.dataset.mode = mode;
+}
+/* three areas, after fourmula.ai: a card stays pinned (sticky) for one screen while the next one rides up over it, and
+   backs away on a power1.in curve — 0.7 scale, 40° tilted back, up to 5° askew either way (drawn per visit, as the
+   reference does) — fading from 80% of the way. Once covered it is hidden, so the page shows behind the next one. */
+{
+  const slides = [...stack.children], cards = slides.map((el) => el.firstElementChild);
+  const tilt = slides.map(() => (Math.random() - 0.5) * 10);
+  let flat = null;
+  const fit = () => {
+    stack.classList.remove('is-flat');
+    const now = reduced || cards.some((c) => c.querySelector('.wcard__top').offsetHeight + 60 > slides[0].offsetHeight);
+    stack.classList.toggle('is-flat', now);
+    if (now !== flat) { flat = now; if (flat) for (const c of cards) c.style.cssText = ''; }
+    /* a card with a picture: the block cut out of it runs from the rule under the title to the foot of the button
+       (offsets, not rectangles: the card may be tilted at this moment) */
+    for (const c of cards) {
+      const bg = c.querySelector('.wcard__bg'), top = c.querySelector('.wcard__top'), info = c.querySelector('.wcard__info'), cta = c.querySelector('.cta');
+      if (!bg || !cta) continue;
+      bg.style.setProperty('--cut0', `${top.offsetTop + info.offsetTop}px`);
+      bg.style.setProperty('--cut', `${top.offsetTop + cta.offsetTop + cta.offsetHeight}px`);
+    }
+  };
+  const recede = () => {
+    if (flat) return;
+    const at = -stack.getBoundingClientRect().top / slides[0].offsetHeight;
+    cards.forEach((c, i) => {
+      if (i === cards.length - 1) return;
+      const p = Math.min(Math.max(at - i, 0), 1), e = p * p, f = Math.max((p - 0.8) / 0.5, 0);
+      c.style.transform = p ? `rotate(${(tilt[i] * e).toFixed(3)}deg) rotateX(${(40 * e).toFixed(3)}deg) scale(${(1 - 0.3 * e).toFixed(4)})` : '';
+      c.style.opacity = f ? (1 - f * f).toFixed(3) : '';
+      c.style.visibility = p >= 1 ? 'hidden' : '';
+    });
+  };
+  /* the hanging machine of the second card comes down out of the dome with the scroll: slowly: it is already
+     under way when the arch comes into the window and settles as the next card reaches it (run flat: across the card's passage). Its plate
+     and the hall's keep one clock, so their lines are the same lines wherever the two overlap. */
+  const tube = stack.querySelector('.wcard__tube'), tubeCard = tube?.closest('.wcard'), tubeAt = cards.indexOf(tubeCard);
+  let hallFx = null, tubeFx = null;
+  if (tube) {
+    engravingOf(tubeCard.querySelector('.wcard__plate > canvas')).then((fx) => { hallFx = fx; });
+    engravingOf(tube.querySelector('canvas')).then((fx) => { tubeFx = fx; lift(); });
+  }
+  const lift = () => {
+    if (!tube) return;
+    let x = 1;
+    if (!reduced) {
+      if (flat) { const r = tubeCard.getBoundingClientRect(); x = span((innerHeight - r.top) / (innerHeight + r.height), 0.15, 0.7); }
+      else x = span(-stack.getBoundingClientRect().top / slides[0].offsetHeight - (tubeAt - 1), 0.3, 1.6);
+    }
+    tube.style.setProperty('--lift', ((1 - x) ** 1.25).toFixed(4)); // close to the scroll's own pace, easing to rest
+    if (hallFx && tubeFx) tubeFx.time = hallFx.time;
+  };
+  const pass = () => { recede(); lift(); };
+  fit(); pass();
+  addEventListener('scroll', pass, { passive: true });
+  addEventListener('resize', () => { fit(); pass(); });
+  document.fonts?.ready.then(() => { fit(); pass(); });
+
+  /* titles and numerals come in word by word once they pass 90% of the window */
+  const flashes = [...document.querySelectorAll('[data-flash]')];
+  if (!reduced && 'IntersectionObserver' in window) {
+    for (const el of flashes) {
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), texts = [];
+      while (walk.nextNode()) texts.push(walk.currentNode);
+      let i = 0;
+      for (const node of texts) {
+        const frag = document.createDocumentFragment();
+        for (const part of node.textContent.split(/(\s+)/)) {
+          if (!part.trim()) { frag.append(part); continue; }
+          const w = document.createElement('span');
+          w.className = 'fw'; w.style.setProperty('--i', i++); w.textContent = part;
+          frag.append(w);
+        }
+        node.replaceWith(frag);
+      }
+      el.classList.add('flash');
+    }
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    }, { rootMargin: '0px 0px -10% 0px' });
+    for (const el of flashes) io.observe(el);
+  }
+}
+
+let queued = false;
+const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; tones(); }); } };
+addEventListener('scroll', queue, { passive: true });
+addEventListener('resize', queue);
+
+if (!reduced) {
+  /* hero → essay: the chalk dome rises through the plate */
+  /* …and meanwhile the plate itself turns, as V1's closing plate does but the other way: its paper sinks into the ink
+     (lights out, so the two never cross in a muddy grey), then the ink comes up chalk and the paper stays Prussian — the
+     night scene becomes its own negative on the page colour, and the dome has nothing dark left to cover */
+  const PLATE = [
+    { paper: '#F9E6CF', ink: '#093252', accent: '#C57848' },
+    { paper: '#0C3759', ink: '#093252', accent: '#6E4A3A' },
+    { paper: '#093252', ink: '#FBF4E9', accent: '#C57848' },
+  ];
+  const CUT = { exposure: -1.0, gamma: 1.25 }; // how the turned plate is cut: under-exposed, so chalk (its ink now) takes most of the sheet
+  let CUT0 = null;
+  const mix3 = (a, b, t) => ({ paper: mixHex(a.paper, b.paper, t), ink: mixHex(a.ink, b.ink, t), accent: mixHex(a.accent, b.accent, t) });
+  let heroFx = null, heroAt = -1;
+  const heroPass = () => {
+    const r = hero.getBoundingClientRect(), q = -r.top / r.height;
+    heroDome = smooth(span(q, 0.06, 0.8));
+    hero.style.setProperty('--dome', heroDome.toFixed(4));
+    const out = smooth(span(q, 0.04, 0.14)), light = smooth(span(q, 0.14, 0.3)); // done while most of the plate still shows above the dome
+    if (heroFx && Math.abs(out + light - heroAt) > 0.002) {
+      heroAt = out + light;
+      const cut = Object.fromEntries(Object.keys(CUT).map((k) => [k, CUT0[k] + (CUT[k] - CUT0[k]) * (0.35 * out + 0.65 * light)]));
+      heroFx.set({ ...(light > 0 ? mix3(PLATE[1], PLATE[2], light) : mix3(PLATE[0], PLATE[1], out)), ...cut });
+    }
+    hero.style.setProperty('--light', light.toFixed(3));
+    if ((light > 0.7) !== (heroLight > 0.7)) queue(); // the nav changes ink with the plate
+    heroLight = light;
+  };
+  engravingOf(hero.querySelector('.hero__plate canvas')).then((fx) => { CUT0 = Object.fromEntries(Object.keys(CUT).map((k) => [k, fx.params[k]])); heroFx = fx; heroPass(); });
+  addEventListener('scroll', heroPass, { passive: true });
+  addEventListener('resize', heroPass);
+  heroPass();
+
+  /* the cylinder of sentences: its last one is gone before the stage carries it under the nav */
+  const cylPass = () => {
+    /* the halo's dome starts while its stage is still arriving, so the dark page never sits empty, and is full a third
+       of a screen after it pins — which is where the stage lets go */
+    const vh = innerHeight, entered = (vh - halo.getBoundingClientRect().top) / vh; // 0 = stage top at the fold, 1 = pinned
+    halo.style.setProperty('--dome', smooth(span(entered, 0.22, 1.34)).toFixed(4));
+    /* the ground lifts ahead of the dome; its top edge stays carbon until the stage is pinned */
+    halo.style.setProperty('--lift', smooth(span(entered, 0.1, 1.2)).toFixed(4));
+    const top = smooth(span(entered, 1, 1.34));
+    if ((top > 0.55) !== (haloTop > 0.55)) queue();
+    halo.style.setProperty('--lift-top', (haloTop = top).toFixed(4));
+    cyl.style.setProperty('--leave', span(vh - foot.getBoundingClientRect().top, vh * 0.1, vh * 0.42).toFixed(4));
+  };
+  addEventListener('scroll', cylPass, { passive: true });
+  addEventListener('resize', cylPass);
+  cylPass();
+
+  /* footer plate, three planes at three speeds as the footer arrives: the sky (far) travels 22% slower than the page
+     and sits high, the cliffs 7% slower, the ring and its terrace (near) 12% faster and come up from below. All three
+     land in register exactly when the page ends. */
+  const plate = foot.querySelector('.foot__scene');
+  const planes = [['.foot__sky', -0.22], ['.foot__mid', -0.07], ['.foot__fore', 0.12]].map(([q, k]) => [plate.querySelector(q), k]);
+  /* the ring steps out of shadow into the light as it comes up: its plate is re-cut on the way — under-exposed, flatter,
+     heavier crosshatch and almost no copper while in shadow, easing to the settings it was given once the footer is home.
+     The light arrives over the second half of the plate's rise, while the ring is on screen, and is full when the page ends. */
+  const SHADE = { exposure: -1.15, gamma: 1.22, contrast: 0.94, crosshatch: 80, accentStrength: 22 };
+  let ringFx = null, ringLit = -1, LIT = null;
+  engravingOf(plate.querySelector('.foot__fore canvas')).then((fx) => {
+    ringFx = fx; LIT = Object.fromEntries(Object.keys(SHADE).map((k) => [k, fx.params[k]])); drift();
+  });
+  const drift = () => {
+    const r = plate.getBoundingClientRect(), left = Math.min(Math.max(r.bottom - innerHeight, 0), r.height); // plate still below the fold
+    for (const [el, k] of planes) el.style.transform = `translate3d(0, ${(k * left).toFixed(1)}px, 0)`;
+    const lit = smooth(span(1 - left / r.height, 0.5, 1));
+    if (ringFx && Math.abs(lit - ringLit) > 0.003) {
+      ringLit = lit;
+      ringFx.set(Object.fromEntries(Object.keys(SHADE).map((k) => [k, SHADE[k] + (LIT[k] - SHADE[k]) * lit])));
+    }
+  };
+  addEventListener('scroll', drift, { passive: true });
+  addEventListener('resize', drift);
+  drift();
+
+  /* ground of the cylinder: day → dusk → twilight → night (the night paper is the footer ground).
+     The twilight stop keeps the blend from passing through a muddy grey. */
+  const AT = [0, 0.3, 0.62, 1];
+  const PAPER = ['#F9E6CF', '#F2BE95', '#6B5A85', '#093252'];
+  const via = (stops, t) => {
+    let i = 0;
+    while (i < AT.length - 2 && t > AT[i + 1]) i++;
+    return mixHex(stops[i], stops[i + 1], span(t, AT[i], AT[i + 1]));
+  };
+  const inkSky = () => {
+    cyl.style.setProperty('--sky-paper', via(PAPER, night));
+    cyl.style.setProperty('--sky-text', mixHex('#093252', '#F3E9D7', smooth(span(night, 0.45, 0.57))));
+  };
+  /* dusk comes on slowly, the fall into twilight happens while sentence 7 hands over to sentence 8
+     (so the text changes colour with the sentence, never in the middle of one), then night settles slowly */
+  const TURN = 0.03 + 0.94 * (6.5 / 12);
+  onProgress(cyl, (p) => {
+    const n = 0.36 * smooth(span(p, 0.26, TURN - 0.03)) + 0.3 * smooth(span(p, TURN - 0.03, TURN + 0.03)) + 0.34 * smooth(span(p, TURN + 0.03, 0.9));
+    if (Math.abs(n - night) > 0.001 || (n === 1) !== (night === 1) || (n === 0) !== (night === 0)) { night = n; inkSky(); queue(); }
+  });
+
+  /* three ambitions: step through the phrases while pinned */
+  const amb = document.querySelector('.amb');
+  const items = [...amb.querySelectorAll('.amb__list li')];
+  const paras = [...amb.querySelectorAll('.amb__paras p')];
+  const ticks = [...amb.querySelectorAll('.amb__ticks i')];
+  const count = amb.querySelector('.amb__count');
+  let step = -1;
+  onProgress(amb, (p) => {
+    const n = Math.min(2, Math.floor(p * 3.0001));
+    if (n === step) return;
+    step = n;
+    amb.style.setProperty('--step', n);
+    items.forEach((el, i) => { el.classList.toggle('is-on', i === n); el.classList.toggle('is-past', i < n); el.classList.toggle('is-next', i === n + 1); });
+    paras.forEach((el, i) => el.classList.toggle('is-on', i === n));
+    ticks.forEach((el, i) => el.classList.toggle('is-on', i <= n));
+    count.textContent = `0${n + 1} / 03`;
+  });
+
+  /* the case: thirteen sentences on a cylinder. The camera stands 2.1 R from the front sentence, which sits at z = 0;
+     the angle between two sentences is whatever the tallest of them needs to clear its neighbours. */
+  {
+    const stage = cyl.querySelector('.cyl__stage'), list = cyl.querySelector('.cyl__list');
+    const lis = [...list.children], N = lis.length, T = N * 4, RAD = Math.PI / 180;
+    const gauges = [...cyl.querySelectorAll('.cyl__ticks')].map((g) => {
+      for (let i = 0; i < T; i++) { const t = document.createElement('i'); t.style.top = `${(i / (T - 1)) * 100}%`; g.append(t); }
+      return [...g.children];
+    });
+    let R = 520, step = 20, on = -1, mark = -1, prog = 0;
+    const turn = (p) => {
+      prog = p;
+      const x = span(p, 0.03, 0.97) * (N - 1), i = Math.min(N - 2, Math.floor(x)), f = x - i;
+      list.style.transform = `translateZ(${-R}px) rotateX(${((i + 0.35 * f + 0.65 * smooth(f)) * step).toFixed(3)}deg)`; /* a short rest on each sentence */
+      const n = Math.round(x);
+      if (n !== on) { on = n; lis.forEach((li, k) => li.classList.toggle('is-on', k === n)); }
+      const t = Math.round(p * (T - 1));
+      if (t !== mark) {
+        mark = t;
+        for (const ticks of gauges) ticks.forEach((el, k) => { const d = Math.abs(k - t); el.className = d > 3 ? '' : ['is-xxl', 'is-xl', 'is-l', 'is-m'][d]; });
+      }
+    };
+    const lay = () => {
+      const vh = stage.clientHeight, m = Math.min(innerWidth, vh);
+      R = Math.round(Math.min(0.59 * vh, 660));
+      const need = Math.max(...lis.map((li) => li.offsetHeight)) * 0.96 + 26;
+      step = 12;
+      while (step < 40 && (R * Math.sin(step * RAD) * 2.1) / (3.1 - Math.cos(step * RAD)) < need) step++;
+      cyl.style.setProperty('--persp', `${Math.round(2.1 * R)}px`);
+      cyl.style.setProperty('--gauge', `${Math.round(m * (m < 767 ? 0.8 : 0.4))}px`);
+      lis.forEach((li, k) => { const w = k * step * RAD; li.style.transform = `translate(-50%, -50%) translate3d(0, ${(Math.sin(w) * R).toFixed(1)}px, ${(Math.cos(w) * R).toFixed(1)}px) rotateX(${-k * step}deg)`; });
+      turn(prog);
+    };
+    lay();
+    addEventListener('resize', lay);
+    document.fonts?.ready.then(lay);
+    onProgress(cyl, turn);
+  }
+}
+tones();
+
+/* lab:start — the squared sheet of the lab. The grid is CSS; from it this draws the ruling (a background) and cuts
+   the windows (a mask), in whole pixels so both fall on the same lines, and rounds each text panel up to whole squares. */
+{
+  const bands = document.querySelector('.lab__bands'), paper = document.querySelector('.lab__paper');
+  if (bands && paper) {
+    const wins = [...bands.querySelectorAll('.lwin')], texts = [...bands.querySelectorAll('.ltext')];
+    /* under the sheet: the footer's scene, its planes at the footer's own speeds (far ones slower than the page, the
+       ring faster), in register once the foot of the section has reached the foot of the window */
+    const plate = document.querySelector('.lab__plate'), scene = plate.querySelector('.lab__scene'), pic = plate.querySelector('.lab__pic');
+    const PIC = { ratio: 2688 / 1526, x: 0.5, y: 0.525 }; // the lab's plate, and where the cerberus stands on it
+    const planes = [['.foot__sky', -0.22], ['.foot__mid', -0.07], ['.foot__fore', 0.12]].map(([q, k]) => [scene.querySelector(q), k]);
+    let slid = -1, view = null, picFx = null;
+    engravingOf(pic.querySelector('canvas')).then((fx) => { picFx = fx; fx.setView?.(view); });
+    const svg = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${body}</svg>`)}")`;
+    const hash = (c, r) => { const x = Math.sin(c * 127.1 + r * 311.7) * 43758.5453; return x - Math.floor(x); };
+    let was = '', mode = 0, cell = 0;
+    /* one closing square per square of every window of the layout in use */
+    const tile = () => {
+      for (const t of bands.querySelectorAll('.ltile')) t.remove();
+      [...bands.children].forEach((band, b) => {
+        const seen = new Set(), frag = document.createDocumentFragment();
+        for (const w of band.querySelectorAll('.lwin')) {
+          const cs = getComputedStyle(w);
+          if (cs.display === 'none') continue;
+          for (let r = +cs.gridRowStart; r < +cs.gridRowEnd; r++) for (let c = +cs.gridColumnStart; c < +cs.gridColumnEnd; c++) {
+            if (seen.has(`${r}/${c}`)) continue;
+            seen.add(`${r}/${c}`);
+            const i = document.createElement('i');
+            i.className = 'ltile'; i.style.gridArea = `${r} / ${c} / ${r + 1} / ${c + 1}`;
+            i.style.setProperty('--k', (r + 0.8 + hash(c, r + 17 * b) * 4).toFixed(2));
+            frag.append(i);
+          }
+        }
+        band.prepend(frag);
+      });
+    };
+    const open = () => {
+      if (!cell) return;
+      const vh = innerHeight;
+      for (const band of bands.children) {
+        const t = band.getBoundingClientRect();
+        if (t.top > vh * 1.5 || t.bottom < -vh) continue;
+        band.style.setProperty('--g', ((vh - t.top) / cell).toFixed(2));
+      }
+      const s = scene.getBoundingClientRect(), left = reduced ? 0 : Math.round(Math.min(Math.max(s.bottom - vh, 0), s.height));
+      if (left !== slid) { slid = left; for (const [el, k] of planes) el.style.transform = `translate3d(0, ${(k * left).toFixed(1)}px, 0)`; }
+    };
+    const lay = () => {
+      const tracks = getComputedStyle(bands.firstElementChild).gridTemplateColumns.split(' ').map(parseFloat);
+      const W = bands.offsetWidth;
+      cell = tracks[1];
+      if (!cell || !W) return;
+      if (tracks.length !== mode) { mode = tracks.length; tile(); }
+      /* the title keeps its size on a wide window while the squares grow: each of its bars is cut back to the squares its words need */
+      for (const bar of bands.querySelectorAll('.lab__title .lbar')) {
+        bar.style.gridColumnEnd = '';
+        if (tracks.length < 20) continue;
+        const range = document.createRange(); range.selectNodeContents(bar);
+        const cs = getComputedStyle(bar), need = Math.ceil((range.getBoundingClientRect().width + 2 * parseFloat(cs.paddingLeft)) / cell - 0.02);
+        if (need < +cs.gridColumnEnd - +cs.gridColumnStart) bar.style.gridColumnEnd = `span ${need}`;
+      }
+      for (const t of texts) { t.style.height = ''; t.style.height = `${(Math.ceil((t.offsetHeight - 1) / cell) * cell).toFixed(2)}px`; }
+      const H = bands.offsetHeight, xs = [0];
+      for (const t of tracks) xs.push(xs[xs.length - 1] + t);
+      /* the lab's plate lies once under the first two bands: set so that the cerberus on its bridge stands in the
+         problem's window, and just large enough to reach the top, the cut and both edges from there (pw × ph, in px) */
+      const cut = bands.children[2].offsetTop, wide = tracks.length >= 20;
+      const tx = xs[1] + cell * (wide ? 4 : 3), ty = bands.children[1].offsetTop + cell * (wide ? 1.35 : 1.5);
+      const pw = Math.max(tx / PIC.x, (W - tx) / (1 - PIC.x), PIC.ratio * ty / PIC.y, PIC.ratio * (cut - ty) / (1 - PIC.y)), ph = pw / PIC.ratio;
+      view = { x: (W / 2 - (tx - PIC.x * pw)) / pw, y: (cut / 2 - (ty - PIC.y * ph)) / ph, w: W / pw, h: cut / ph }; // the canvas is only the part in use
+      picFx?.setView?.(view);
+      plate.style.setProperty('--cut', `${cut}px`);
+      open();
+      const r = Math.round;
+      let holes = '';
+      for (const w of wins) {
+        const cs = getComputedStyle(w);
+        if (cs.display === 'none') continue;
+        const top = w.parentElement.offsetTop, c0 = +cs.gridColumnStart, c1 = +cs.gridColumnEnd, r0 = +cs.gridRowStart, r1 = +cs.gridRowEnd;
+        if (!(c1 > c0 && r1 > r0)) continue;
+        const x = r(xs[c0 - 1]), y = r(top + (r0 - 1) * cell);
+        holes += `<rect x='${x}' y='${y}' width='${r(xs[c1 - 1]) - x}' height='${r(top + (r1 - 1) * cell) - y}'/>`;
+      }
+      let d = '';
+      for (let i = 2; i < xs.length - 2; i++) d += `M${r(xs[i])} 0v${H}`; // not on the two guides: the page draws those
+      for (let y = cell; y < H - 1; y += cell) d += `M0 ${r(y)}h${W}`;
+      const key = `${W}|${H}|${holes.length}|${d.length}|${cell}`;
+      if (key === was) return;
+      was = key;
+      paper.style.backgroundImage = svg(W, H, `<path d='${d}' transform='translate(.5 .5)' fill='none' stroke='rgb(9 50 82 / .13)' shape-rendering='crispEdges'/>`);
+      const mask = svg(W, H, `<mask id='m'><rect width='${W}' height='${H}' fill='#fff'/>${holes}</mask><rect width='${W}' height='${H}' mask='url(#m)'/>`);
+      paper.style.webkitMaskImage = mask; paper.style.maskImage = mask;
+    };
+    lay();
+    addEventListener('resize', lay);
+    addEventListener('scroll', open, { passive: true });
+    document.fonts?.ready.then(lay);
+  }
+}
+/* lab:end */
+
+/* page-long guides: the dashes travel with the page, and the lines open over the gauge of the turning text */
+{
+  const guides = [...document.querySelectorAll('.guide')];
+  const gauge = cyl?.querySelector('.cyl__ticks'), stage = cyl?.querySelector('.cyl__stage');
+  let queued = false;
+  const lay = () => {
+    queued = false;
+    const gy = -(Math.round(scrollY) % 7);
+    let c0 = -1, c1 = -1, ca = 1;
+    const r = gauge?.getBoundingClientRect();
+    if (r && r.height > 0 && r.bottom > 0 && r.top < innerHeight) {
+      c0 = Math.round(r.top) - 14; c1 = Math.round(r.bottom) + 14;
+      ca = 1 - Number(getComputedStyle(stage).opacity); /* the gauge fades with its stage: the gap closes with it */
+    }
+    for (const g of guides) g.style.cssText = `--gy:${gy}px;--c0:${c0}px;--c1:${c1}px;--ca:${ca.toFixed(3)}`;
+  };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(lay); } };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); lay();
+}
+
+/* menu, after cominvi.com.mx: the page steps back and the links are behind it (see .menu / .page) */
+const btn = document.querySelector('.nav__menu');
+const main = document.querySelector('main');
+const root = document.documentElement;
+const T = reduced ? 0 : 1200;
+let menuTimer = 0, navTimer = 0;
+/* where the sheet rests: the reference's figures — 9em under the links (15em / 32em from the top on tablet / phone),
+   narrower by two 32px margins (two 16px ones on a phone) */
+const place = () => {
+  const w = innerWidth, em = parseFloat(getComputedStyle(menu).fontSize);
+  const under = menu.querySelector('.menu__cols').getBoundingClientRect().bottom;
+  const drop = w < 768 ? Math.max(32 * em, under + 2.5 * em) : w <= 991 ? Math.max(15 * em, under + 3 * em) : under + 9 * em;
+  root.style.setProperty('--away', `${Math.round(drop)}px`);
+  root.style.setProperty('--away-sc', ((w - (w < 768 ? 32 : 64)) / w).toFixed(5));
+};
+const hold = () => {
+  page.style.setProperty('--sy', `${scrollY}px`); page.style.setProperty('--vh', `${innerHeight}px`);
+  page.classList.add('is-held');
+};
+const pose = (away, gone = false) => { // the three poses of the sheet: at rest, stepped back, dropped out of the window (on the root: the nav follows the same edge)
+  const st = root.style;
+  st.setProperty('--drop', gone ? `${innerHeight + 24}px` : away ? 'var(--away)' : '0px');
+  st.setProperty('--sc', away ? 'var(--away-sc)' : '1');
+  st.setProperty('--edge', away ? '1' : '0');
+};
+/* on the way back the sheet's edge is above the nav long before the sheet has settled: the nav takes its own colours
+   back at that moment (after `wait`), so the mark and Contact come back inked over the page and not in the menu's ivory */
+const navBack = (wait) => {
+  clearTimeout(navTimer);
+  navTimer = setTimeout(() => { navFree = true; nav.dataset.mode = navReal; }, wait);
+};
+const release = () => {
+  clearTimeout(navTimer); navFree = false;
+  page.classList.remove('is-held'); menu.classList.remove('is-on');
+  root.style.overflow = '';
+  tones(); dispatchEvent(new Event('scroll')); // rectangles are true again: let every scroll-driven part re-read them
+};
+const state = (open) => {
+  menuOpen = open;
+  btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  menu.inert = !open; main.inert = open; foot.inert = open;
+  for (const el of nav.querySelectorAll('.logo, .nav__contact')) el.inert = open; // gone behind the menu ground
+  menu.classList.toggle('is-open', open);
+};
+function setMenu(open) {
+  if (open === menuOpen) return;
+  clearTimeout(menuTimer); clearTimeout(navTimer); navFree = false;
+  state(open);
+  if (open) {
+    root.style.overflow = 'hidden'; menu.classList.add('is-on');
+    place(); hold(); tones(); void page.offsetWidth; pose(true);
+    menu.querySelector('a').focus({ preventScroll: true });
+  } else {
+    pose(false); btn.focus({ preventScroll: true }); navBack(T * 0.3);
+    menuTimer = setTimeout(release, T + 40);
+  }
+}
+/* a link of the menu: the sheet drops out of the window, the page moves to the section behind the scenes, and the
+   sheet comes back up from below already there */
+function go(hash) {
+  const target = hash === '#top' ? document.body : document.querySelector(hash);
+  if (!target || !menuOpen) return;
+  clearTimeout(menuTimer); clearTimeout(navTimer); navFree = false;
+  state(false);
+  const st = root.style, out = reduced ? 0 : 450;
+  st.setProperty('--t', `${out}ms`); st.setProperty('--te', 'cubic-bezier(0.6, 0, 0.9, 0.4)');
+  pose(true, true);
+  menuTimer = setTimeout(() => {
+    page.style.visibility = 'hidden'; page.classList.remove('is-held'); root.style.overflow = '';
+    scrollTo({ top: hash === '#top' ? 0 : target.getBoundingClientRect().top + scrollY, behavior: 'instant' });
+    history.replaceState(null, '', hash);
+    requestAnimationFrame(() => requestAnimationFrame(() => { // two frames at rest: every scroll-driven part settles on the new place
+      tones(); // read the nav's mode at the new place while the rectangles are true
+      root.style.overflow = 'hidden'; st.setProperty('--t', '0s'); hold(); void page.offsetWidth; page.style.visibility = '';
+      void page.offsetWidth; st.removeProperty('--t'); st.removeProperty('--te'); pose(false); navBack(T * 0.42);
+      menuTimer = setTimeout(release, T + 40);
+    }));
+  }, out + 30);
+}
+btn.addEventListener('click', () => setMenu(!menuOpen));
+menu.addEventListener('click', (e) => {
+  const a = e.target.closest('a'); if (!a) return;
+  const hash = a.getAttribute('href');
+  if (hash.startsWith('#') && hash.length > 1) { e.preventDefault(); go(hash); } else setMenu(false);
+});
+page.addEventListener('click', () => { if (menuOpen) setMenu(false); }); // a click on the stepped-back page closes the menu
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen) setMenu(false); });
+addEventListener('resize', () => { if (menuOpen) { place(); page.style.setProperty('--vh', `${innerHeight}px`); } });
+</script>
+</body>
+</html>

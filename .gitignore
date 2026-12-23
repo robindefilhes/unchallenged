@@ -1,0 +1,24 @@
+# Only what the two published pages need is tracked: the engraving demo and the deck,
+# plus the shared runtime and images of the site that the deck loads, and the one site page it embeds.
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/engraving-live/
+!/deck/
+!/site/
+/site/*
+!/site/shared/
+!/site/assets/
+# the deck shows this page live in one slide
+!/site/v4-the-name/
+
+# Never publish: ABC Arizona Flare trial files (the Dinamo trial licence forbids public hosting)
+/site/assets/fonts/trial/
+# Not needed by the pages
+/site/assets/src/
+/deck/tools/
+/engraving-live/reference/
+/engraving-live/img/anciennes/
+.DS_Store

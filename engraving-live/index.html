@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banknote Engraving — live</title>
+<style>
+  :root {
+    --ink: #093252;
+    --paper: #F9E6CF;
+    --accent: #C57848;
+    --rule: color-mix(in srgb, var(--ink) 18%, transparent);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 12px/1.4 var(--mono);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: fixed; inset: 0; }
+  #plate { display: block; width: 100%; height: 100%; }
+  #original {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0; pointer-events: none;
+    transition: opacity 160ms ease;
+  }
+  #stage.compare #original { opacity: 1; }
+
+  .chrome { position: fixed; z-index: 2; }
+  body.still .chrome { display: none !important; }
+
+  /* Plate selector */
+  #plates {
+    left: 20px; bottom: 20px; display: flex; gap: 2px;
+    background: var(--paper); padding: 3px; border: 1px solid var(--rule);
+  }
+  #plates button, .btn {
+    font: inherit; color: var(--ink); background: transparent; border: 0;
+    padding: 7px 10px; cursor: pointer; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  #plates button:hover, .btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  #plates button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  #plates button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+
+  /* Panel */
+  #panel {
+    top: 20px; right: 20px; bottom: 20px; width: 292px;
+    display: flex; flex-direction: column;
+    background: var(--paper); border: 1px solid var(--rule);
+  }
+  #panel.closed { bottom: auto; }
+  #panel.closed .body { display: none; }
+  #panel header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 4px 4px 14px; border-bottom: 1px solid var(--rule);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  #panel.closed header { border-bottom: 0; }
+  #panel .body { overflow-y: auto; padding: 4px 14px 14px; scrollbar-width: thin; }
+  fieldset { border: 0; margin: 0; padding: 12px 0 4px; border-bottom: 1px solid var(--rule); }
+  fieldset:last-child { border-bottom: 0; }
+  legend { padding: 0; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.6; float: left; width: 100%; margin-bottom: 8px; }
+  .row { display: grid; grid-template-columns: 104px 1fr 44px; align-items: center; gap: 8px; height: 24px; clear: both; }
+  .row label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row output { text-align: right; font-variant-numeric: tabular-nums; }
+  .row.wide { grid-template-columns: 104px 1fr; }
+  input[type="range"] { width: 100%; margin: 0; accent-color: var(--ink); height: 16px; }
+  input[type="color"] { width: 100%; height: 20px; padding: 0; border: 1px solid var(--rule); background: none; }
+  select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--rule); height: 22px; width: 100%; }
+  input[type="checkbox"] { accent-color: var(--ink); margin: 0; justify-self: start; }
+  .actions { display: flex; gap: 2px; padding-top: 10px; clear: both; }
+  .actions .btn { border: 1px solid var(--rule); flex: 1; }
+
+  @media (max-width: 720px) {
+    #panel { left: 12px; right: 12px; top: 12px; bottom: auto; width: auto; max-height: 55vh; }
+    #plates { left: 12px; right: 12px; bottom: 12px; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="plate" aria-label="Engraved plate, animated"></canvas>
+  <img id="original" alt="">
+</div>
+
+<nav id="plates" class="chrome" aria-label="Plate"></nav>
+
+<aside id="panel" class="chrome" aria-label="Engraving controls">
+  <header>
+    <span>Banknote engraving</span>
+    <button class="btn" id="toggle" aria-expanded="true">Hide</button>
+  </header>
+  <div class="body" id="controls"></div>
+</aside>
+
+<script type="module">
+import { BanknoteEngraving, DEFAULT_PARAMS, DEFAULT_MOTION } from './banknote-engraving.js';
+
+/* The images of the presentation (deck/ generator, same order and names).
+   As in the deck's generator, every image starts from the tool's default plate. */
+const PLATES = {
+  anneau: { label: 'L’anneau', src: 'img/anneau.jpg' },
+  crossing: { label: 'A · Crossing', src: 'img/crossing-2.jpg' },
+  digue: { label: 'B · La digue', src: 'img/digue.jpg' },
+  vault: { label: 'C · Vault', src: 'img/vault.png' },
+  dome: { label: 'Le dôme', src: 'img/dome-2.jpg' },
+  pont: { label: 'Le pont', src: 'img/lab-gate.jpg' },
+  nef: { label: 'La nef', src: 'img/training-hall.jpg' },
+};
+
+const q = new URLSearchParams(location.search);
+const still = q.has('still');
+let plate = PLATES[q.get('plate')] ? q.get('plate') : 'anneau';
+if (still) document.body.classList.add('still');
+
+const canvas = document.getElementById('plate');
+const stage = document.getElementById('stage');
+const original = document.getElementById('original');
+
+const motion = { ...DEFAULT_MOTION };
+if (q.has('motion')) Object.assign(motion, { undulation: 0, drift: 0, sway: 0, guillocheTravel: 0, breath: 0 });
+
+const fx = new BanknoteEngraving(canvas, {
+  src: PLATES[plate].src,
+  params: { ...DEFAULT_PARAMS },
+  motion,
+  autoplay: !still,
+  time: Number(q.get('t') || 0),
+  maxDpr: Number(q.get('dpr') || 2),
+  preserveDrawingBuffer: still,
+});
+window.fx = fx;
+fx.ready.then(() => { document.documentElement.dataset.ready = '1'; });
+original.src = PLATES[plate].src;
+
+/* ── Plate selector ── */
+const nav = document.getElementById('plates');
+for (const [id, p] of Object.entries(PLATES)) {
+  const b = document.createElement('button');
+  b.textContent = p.label;
+  b.setAttribute('aria-pressed', String(id === plate));
+  b.addEventListener('click', async () => {
+    plate = id;
+    for (const o of nav.children) o.setAttribute('aria-pressed', String(o === b));
+    fx.set({ ...DEFAULT_PARAMS });
+    await fx.setSource(p.src);
+    original.src = p.src;
+    syncControls();
+  });
+  nav.append(b);
+}
+
+/* ── Controls ── */
+const GROUPS = [
+  ['Motion', 'motion', [
+    ['speed', 'Speed', 0, 4, 0.05],
+    ['undulation', 'Undulation', 0, 2, 0.01],
+    ['drift', 'Drift', -0.2, 0.2, 0.002],
+    ['sway', 'Contour sway', 0, 1, 0.01],
+    ['guillocheTravel', 'Guilloche travel', -1, 1, 0.01],
+    ['breath', 'Light breath', 0, 2, 0.01],
+  ]],
+  ['Lines', 'params', [
+    ['spacing', 'Spacing', 1.5, 10, 0.1],
+    ['lineWeight', 'Line weight', 40, 160, 1],
+    ['angle', 'Angle', -90, 90, 1],
+    ['flow', 'Contour flow', 0, 150, 1],
+    ['detail', 'Detail', 0, 2, 0.01],
+    ['crosshatch', 'Crosshatch', 0, 100, 1],
+    ['stipple', 'Stipple', 0, 100, 1],
+  ]],
+  ['Guilloche', 'params', [
+    ['guilloche', 'Strength', 0, 100, 1],
+    ['placement', 'Placement', ['upper', 'smooth', 'all']],
+    ['patternExtent', 'Upper extent', 0, 100, 1],
+    ['patternScale', 'Scale', 40, 250, 1],
+    ['curvature', 'Curvature', 0, 200, 1],
+    ['guillocheAngle', 'Rotation', -90, 90, 1],
+  ]],
+  ['Ink & paper', 'params', [
+    ['ink', 'Main ink', 'color'],
+    ['paper', 'Paper', 'color'],
+    ['preserveHue', 'Preserve hue', 'bool'],
+    ['accentMode', 'Accent ink', ['custom', 'printed', 'original']],
+    ['accent', 'Custom accent', 'color'],
+    ['hue', 'Selected hue', 0, 360, 1],
+    ['tolerance', 'Hue tolerance', 0, 180, 1],
+    ['feather', 'Hue feather', 0, 90, 1],
+    ['minSaturation', 'Min saturation', 0, 100, 1],
+    ['accentStrength', 'Accent strength', 0, 100, 1],
+    ['shadowProtection', 'Keep shadows', 0, 100, 1],
+    ['maskPreview', 'Preview mask', 'bool'],
+  ]],
+  ['Tone & texture', 'params', [
+    ['exposure', 'Exposure', -1, 1, 0.01],
+    ['contrast', 'Contrast', 0.5, 2, 0.01],
+    ['gamma', 'Gamma', 0.4, 1.6, 0.01],
+    ['grain', 'Paper grain', 0, 100, 1],
+    ['wear', 'Ink wear', 0, 100, 1],
+    ['amount', 'Amount', 0, 100, 1],
+  ]],
+];
+
+const root = document.getElementById('controls');
+const bindings = [];
+
+for (const [title, target, rows] of GROUPS) {
+  const fs = document.createElement('fieldset');
+  const lg = document.createElement('legend');
+  lg.textContent = title;
+  fs.append(lg);
+  for (const [key, label, a, b, step] of rows) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const id = `c-${target}-${key}`;
+    const lb = document.createElement('label');
+    lb.htmlFor = id;
+    lb.textContent = label;
+    let input, out = null;
+    const store = () => (target === 'motion' ? fx.motion : fx.params);
+    const apply = (v) => (target === 'motion' ? fx.setMotion({ [key]: v }) : fx.set({ [key]: v }));
+    if (Array.isArray(a)) {
+      row.classList.add('wide');
+      input = document.createElement('select');
+      for (const o of a) input.add(new Option(o, o));
+      input.addEventListener('change', () => apply(input.value));
+      bindings.push(() => { input.value = store()[key]; });
+    } else if (a === 'color') {
+      row.classList.add('wide');
+      input = document.createElement('input');
+      input.type = 'color';
+      input.addEventListener('input', () => apply(input.value));
+      bindings.push(() => { input.value = store()[key].toLowerCase(); });
+    } else if (a === 'bool') {
+      row.classList.add('wide');
+      input = document.createElement('input');
+      input.type = 'checkbox';
+      input.addEventListener('change', () => apply(input.checked));
+      bindings.push(() => { input.checked = !!store()[key]; });
+    } else {
+      input = document.createElement('input');
+      input.type = 'range';
+      input.min = a; input.max = b; input.step = step;
+      out = document.createElement('output');
+      out.htmlFor = id;
+      const show = () => { out.textContent = String(+Number(store()[key]).toFixed(3)); };
+      input.addEventListener('input', () => { apply(Number(input.value)); show(); });
+      bindings.push(() => { input.value = store()[key]; show(); });
+    }
+    input.id = id;
+    row.append(lb, input);
+    if (out) row.append(out);
+    fs.append(row);
+  }
+  if (title === 'Motion') {
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const playBtn = document.createElement('button');
+    playBtn.className = 'btn';
+    const setLabel = () => { playBtn.textContent = fx.playing ? 'Pause' : 'Play'; };
+    playBtn.addEventListener('click', () => { fx.playing ? fx.pause() : fx.play(); setLabel(); });
+    setLabel();
+    const cmp = document.createElement('button');
+    cmp.className = 'btn';
+    cmp.textContent = 'Hold: original';
+    const on = () => stage.classList.add('compare');
+    const off = () => stage.classList.remove('compare');
+    cmp.addEventListener('pointerdown', on);
+    cmp.addEventListener('pointerup', off);
+    cmp.addEventListener('pointerleave', off);
+    cmp.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') on(); });
+    cmp.addEventListener('keyup', off);
+    actions.append(playBtn, cmp);
+    fs.append(actions);
+  }
+  root.append(fs);
+}
+
+function syncControls() { for (const b of bindings) b(); }
+syncControls();
+
+const panel = document.getElementById('panel');
+const toggle = document.getElementById('toggle');
+toggle.addEventListener('click', () => {
+  const closed = panel.classList.toggle('closed');
+  toggle.textContent = closed ? 'Controls' : 'Hide';
+  toggle.setAttribute('aria-expanded', String(!closed));
+});
+</script>
+</body>
+</html>
